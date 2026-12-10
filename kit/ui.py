@@ -172,8 +172,15 @@ class App(ctk.CTk):
             st = self.acp_state.get(rec.id, {})
             frame = ctk.CTkFrame(self.acp_list, corner_radius=8)
             frame.pack(fill="x", pady=3, padx=2)
-            # 默认勾选：推荐 + 就绪 + 还没装
-            default = bool(rec.recommend and st.get("status") == "ready" and not st.get("exists"))
+            # 默认勾选：推荐 + 就绪 + 还没装 + **没有任何必填项是空的**。
+            # 最后这条是上次踩出来的：GLM 要 API Key，却因 recommend=true 被默认勾上，
+            # 用户什么都没填就装出一个 enabled=false 的空壳，看起来"装好了"其实不能用。
+            default = bool(
+                rec.recommend
+                and st.get("status") == "ready"
+                and not st.get("exists")
+                and not rec.missing_env()
+            )
             var = tk.BooleanVar(value=default)
             self.acp_vars[rec.id] = var
             ctk.CTkCheckBox(frame, text="", variable=var, width=22).pack(side="left", padx=(10, 0), pady=10)

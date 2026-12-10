@@ -1,4 +1,4 @@
-# 打一个别人直接双击就能用的单文件 exe
+﻿# 打一个别人直接双击就能用的单文件 exe
 #
 #   pwsh -NoProfile -File scripts\build-exe.ps1
 #

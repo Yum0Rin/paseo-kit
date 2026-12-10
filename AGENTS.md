@@ -76,6 +76,5 @@ python -m kit install acp-shellfix && python -m kit uninstall acp-shellfix
 写进 [docs/CHANGELOG.md](docs/CHANGELOG.md) 的「已知限制」，也在 [docs/ENGINEERING.md](docs/ENGINEERING.md) 第 8 节。别把它们当已完成：
 
 - 只有单机 Windows 端到端验证过。
-- 没做 PyInstaller 打包。
-- `verify` 只到"落地 + 语法/自测可跑"这一级，功能级需要宿主在跑，是有意留成手动的。
+- `verify` 只到"落地 + 语法/自测可跑"这一级，功能级要宿主在跑；provider 的 ACP 握手验证是界面上那个「验证连接」按钮手动触发，不在安装自动流程里。
 - 协议代理整条消息进内存。

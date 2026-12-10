@@ -47,6 +47,21 @@
 | Node.js | 两个协议代理的运行时 |
 | Git Bash | `acp-shellfix` 协商掉 `terminal` 能力后，agent 自己探测到的 shell |
 
+### 配方表接的那些 AI 编程工具
+
+`kit/providers.json` 只是把**别人家的 CLI** 写进 Paseo 的 provider 配置。这些工具的代码、账号、模型、计费都与本仓库无关，我不对它们的质量或安全性背书；锁定的版本号是我当时验证通过的快照，不是"推荐版本"。
+
+| 工具 | 归属 | 备注 |
+| --- | --- | --- |
+| `@qoder-ai/qodercli` | 阿里 Qoder | 官方包 |
+| `@moonshot-ai/kimi-code` | 月之暗面 Kimi | 官方包 |
+| `@tencent-ai/codebuddy-code` | 腾讯 CodeBuddy | 官方包 |
+| `@minimax-ai/code` | MiniMax | 官方包 |
+| `@qwen-code/qwen-code` | 阿里 Qwen Code | 官方包 |
+| `@deepseek-ai/dsh` | DeepSeek | 官方包；npm latest 目前是 RC |
+| Trae CLI | 字节 Trae | 官方，但不在 npm 上，需自行安装 |
+| **`glm-acp-agent`** | **Stefan de Vogelaere（个人开发者，社区维护）** | **不是智谱官方包**，模型调用打的是智谱 API。作者与许可证见 [stefandevo/glm-acp-agent](https://github.com/stefandevo/glm-acp-agent) |
+
 ---
 
 ## 关于我自己
