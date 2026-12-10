@@ -1,0 +1,81 @@
+{
+  "_comment": "发布白名单。只有 include 命中的文件才会被复制进 modules/<id>/src/，其余物理不进仓库。exclude 优先级高于 include。本文件不含任何本机字面量：家目录与用户名由 stage.py 运行时推导，个人 PII 规则放 scripts/local-rules.json（已 gitignore）。",
+  "scrub": [
+    { "label": "generic-secret-assignment", "pattern": "(?:api[_-]?key|secret)\\s*[:=]\\s*\"sk-[A-Za-z0-9]{8,}\"", "replace": "<REDACTED_KEY>" }
+  ],
+  "modules": [
+    {
+      "id": "workflow",
+      "name": "多 agent 任务板",
+      "src": "${HOME}/Tools/paseo-plugins/workflow",
+      "enabled": true,
+      "include": [
+        "index.server.ts", "index.client.tsx",
+        "server/**", "client/**", "shared/**", "bin/**",
+        "package.json", "package-lock.json", "tsconfig.json", "paseo-plugin.json",
+        "OVERVIEW.md", "OVERVIEW.zh-CN.md"
+      ],
+      "exclude": [
+        "node_modules/**", "历史版本/**", "*.log", "bin/summarize-run.ts",
+        "README.md", "P1-交付报告-2026-12-10.md", "升级前基线-Paseo-0.18.1-2026-12-10.md",
+        "多agent协作学习-girru与freehand-2026-12-08.md"
+      ],
+      "_note": "源目录里的 README.md 是 59KB 运维备忘体，不直接公开；对外 README 由 docs/ 重写。"
+    },
+    {
+      "id": "acp-shellfix",
+      "name": "ACP shell 兼容层",
+      "src": "${HOME}/.paseo/acp-shellfix",
+      "enabled": true,
+      "include": ["acp-shellfix.js", "apply-shellfix.js", "probe-all.js", "test-acp-init.js", "test-e2e.js", "README.md"],
+      "exclude": ["历史版本/**", "状态.json", "*.log", "config.json.bak*"]
+    },
+    {
+      "id": "acp-inbox",
+      "name": "ACP 图片附件落盘",
+      "src": "${HOME}/.paseo/acp-inbox",
+      "enabled": true,
+      "include": ["acp-inbox.js", "README.md", "_selfcheck_chain.ps1", "_check_chain.ps1", "_check_shim.ps1"],
+      "exclude": ["历史版本/**", "*.log"]
+    },
+    {
+      "id": "skin",
+      "name": "皮肤工坊",
+      "src": "${HOME}/Tools/paseo-plugins/paseo-skin",
+      "enabled": true,
+      "include": [
+        "index.server.ts", "index.client.tsx", "client/**", "shared/**",
+        "package.json", "package-lock.json", "tsconfig.json", "paseo-plugin.json"
+      ],
+      "exclude": ["node_modules/**", "历史版本/**", "*.log", "assets/**"]
+    },
+    {
+      "id": "github-projects",
+      "name": "GitHub 项目管理面板",
+      "src": "${HOME}/Tools/paseo-plugins/github-projects",
+      "enabled": true,
+      "include": [
+        "index.server.ts", "index.client.tsx", "client/**", "server/**", "shared/**",
+        "package.json", "package-lock.json", "tsconfig.json", "paseo-plugin.json", "README.md"
+      ],
+      "exclude": ["node_modules/**", "历史版本/**", "*.log", "config.json.before", "config.json.bak*"]
+    },
+    {
+      "id": "glass",
+      "name": "整窗半透明工具",
+      "src": "${HOME}/Tools/paseo-glass",
+      "enabled": true,
+      "include": ["paseo-glass.py", "paseo-glass.cmd", "start.vbs", "README.md"],
+      "exclude": ["config.json", "历史版本/**", "*.log"]
+    },
+    {
+      "id": "usage-panel",
+      "name": "多源用量面板",
+      "src": "${HOME}/Tools/paseo-plugins/usage-widget",
+      "enabled": false,
+      "include": ["index.server.ts", "index.client.tsx", "client/**", "shared/**", "package.json", "tsconfig.json", "paseo-plugin.json"],
+      "exclude": ["node_modules/**", "bin/**", "server/**", "历史版本/**", "*.log", "WORKBUDDY.md", "README.md", "OVERVIEW.md"],
+      "_disabledReason": "该插件的 server/ 与 bin/ 是各家私有接口抓取、浏览器 cookie 读取、自动领取额度脚本；只发 client 渲染层会得到一个装不起来的半成品。默认关闭，若要发需逐文件确认定性。"
+    }
+  ]
+}

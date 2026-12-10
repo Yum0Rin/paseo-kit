@@ -1,0 +1,17 @@
+{
+  "id": "workflow",
+  "name": "多 agent 任务板",
+  "desc": "把 Paseo 的 agent 会话变成可追踪的工作流：带负责人与依赖的任务、轮次预算与里程碑、agent 间留言带回执、一轮静默失败后自动接力、按 provider 与模型粒度熔断。",
+  "kind": "plugin",
+  "requires": { "paseo": ">=0.15.3", "node": ">=18" },
+  "install": {
+    "copyTree": { "from": "src", "to": "{PASEO_HOME}/paseo-kit/workflow" },
+    "paseoPlugin": "workflow"
+  },
+  "uninstall": {
+    "paseoPlugin": "workflow",
+    "removeTree": "{PASEO_HOME}/paseo-kit/workflow"
+  },
+  "verify": { "command": "node {PASEO_HOME}/paseo-kit/workflow/bin/wf.mjs compat" },
+  "notes": "状态真源是 ~/.paseo/workflow/events.jsonl（追加式），界面全部由它投影。卸载只删插件目录，不动这份日志；要彻底清数据请手动删 ~/.paseo/workflow/。"
+}

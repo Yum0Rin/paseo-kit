@@ -1,0 +1,26 @@
+# 本机专属：内容本身就是隐私，绝不进仓库
+scripts/local-rules.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# PyInstaller 构建产物
+build/
+dist/
+*.manifest
+*.spec
+
+# Node
+node_modules/
+
+# 安装器本地状态与日志（装在用户机上时产生）
+.paseo-kit/
+*.log
+
+# 编辑器
+.vscode/
+.idea/

@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # 发布闸门：密钥扫描 + 安装器沙盒端到端。这两条红了就不许发。
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 机密扫描（命中即 exit 1）
+        run: python scripts/audit.py . --report-all
+      - name: 安装器自检（模块发现）
+        env:
+          PASEO_KIT_OFFLINE: "1"
+        run: python -m kit list
+      - name: 沙盒端到端 装→重装→卸→回滚
+        env:
+          PASEO_KIT_OFFLINE: "1"
+        run: python scripts/e2e-sandbox.py
+
+  # 各插件载荷各自 typecheck。github-projects 的锁文件是我本机临时产物，
+  # 仓库里没有，所以按「有锁用 ci、无锁用 install」分支，不给某个模块写特例。
+  typecheck:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [workflow, skin, github-projects]
+    defaults:
+      run:
+        working-directory: modules/${{ matrix.module }}/src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 安装依赖
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund;
+          else npm install --no-audit --no-fund; fi
+      - name: typecheck
+        run: npm run typecheck
+      # 不跑 `npm run verify`：它是交付自检，第三步 `wf state check --deep` 要读用户自己的
+      # ~/.paseo/workflow/ 运行态，在 runner 上必然缺文件。那是本机提交前该跑的，不是 CI 该跑的。

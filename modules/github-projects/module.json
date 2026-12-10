@@ -1,0 +1,17 @@
+{
+  "id": "github-projects",
+  "name": "GitHub 项目管理面板",
+  "desc": "在 Paseo 侧栏里同时看本机仓库与 GitHub 远端仓库，按本地路径关联，点进去看详情。凭据一律走 gh CLI，本模块不自己存 token。",
+  "kind": "plugin",
+  "requires": { "paseo": ">=0.15.3", "node": ">=18" },
+  "install": {
+    "copyTree": { "from": "src", "to": "{PASEO_HOME}/paseo-kit/github-projects" },
+    "paseoPlugin": "github-projects"
+  },
+  "uninstall": {
+    "paseoPlugin": "github-projects",
+    "removeTree": "{PASEO_HOME}/paseo-kit/github-projects"
+  },
+  "verify": { "exists": "{PASEO_HOME}/paseo-kit/github-projects/paseo-plugin.json" },
+  "notes": "未登录 gh 时只显示本地仓库，不会报错。"
+}

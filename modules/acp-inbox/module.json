@@ -1,0 +1,23 @@
+{
+  "id": "acp-inbox",
+  "name": "ACP 图片附件落盘",
+  "desc": "从手机或其他端发图片时，daemon 走 ACP session/prompt 的 base64 内联块，图片只进模型上下文、从不落盘，本地脚本（OCR、ffmpeg、下载器）拿不到路径，大图还整份吃 token。本模块拦 session/prompt 把图片解码写盘并回写本机路径，其余 JSON-RPC 行逐字节原样转发。",
+  "kind": "proxy",
+  "requires": { "paseo": ">=0.15.3", "node": ">=18" },
+  "install": {
+    "copyTree": { "from": "src", "to": "{PASEO_HOME}/acp-inbox" },
+    "wrapProviders": {
+      "ids": "select",
+      "proxy": "{PASEO_HOME}/acp-inbox/acp-inbox.js",
+      "position": "inner",
+      "env": {},
+      "selectHint": "选哪些 provider 需要收图片附件。落盘对所有 ACP agent 都可用，但包一层就多一跳进程，按需选。"
+    }
+  },
+  "uninstall": {
+    "unwrapProviders": "{PASEO_HOME}/acp-inbox/acp-inbox.js",
+    "removeTree": "{PASEO_HOME}/acp-inbox"
+  },
+  "verify": { "command": "node {PASEO_HOME}/acp-inbox/acp-inbox.js --selftest" },
+  "notes": "落盘目录默认 ~/.paseo/inbox/<日期>/<时间-序号>.<ext>，带索引 jsonl。用 ACP_INBOX_DIR 换目录；ACP_INBOX_DROP=1 则落盘后不再把原图内联给模型（省 token）。"
+}

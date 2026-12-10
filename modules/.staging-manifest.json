@@ -1,0 +1,863 @@
+{
+  "modules": {
+    "workflow": {
+      "source": "${HOME}/Tools/paseo-plugins/workflow",
+      "count": 88,
+      "files": [
+        {
+          "path": "bin/_smoke-actions.ts",
+          "bytes": 12903,
+          "sha256": "755fbf3cb3aea10b7492701e36fd0c463b8003d2a993898ca0d8bcdb56994fae",
+          "scrub": {}
+        },
+        {
+          "path": "bin/_smoke-compat.mjs",
+          "bytes": 6502,
+          "sha256": "686f7e97da492c0f4a917f9801f44308997f4c0420e92c912c8f75bab8a8d2df",
+          "scrub": {}
+        },
+        {
+          "path": "bin/_smoke-goal-fix.ts",
+          "bytes": 8293,
+          "sha256": "283ea265ec7a844ec17457bdb6a463b250ebff87514ba7a8d4e7e5b949b54e0c",
+          "scrub": {}
+        },
+        {
+          "path": "bin/_smoke-handoff.ts",
+          "bytes": 2465,
+          "sha256": "75bd031f1ecbfc48247264958ee47095f28f3f06967b1414388174a88a2e60ba",
+          "scrub": {}
+        },
+        {
+          "path": "bin/_smoke-lifecycle.ts",
+          "bytes": 3904,
+          "sha256": "0b74bb834a06060ea66b741923b11ff9dd0b1e8d1151b72bcdc1d015334ad13c",
+          "scrub": {}
+        },
+        {
+          "path": "bin/_smoke-monitor.ts",
+          "bytes": 8892,
+          "sha256": "674eb3ba2ce20e05ae82adcbe7f85c61e20ffbcabbbd889ce683080d5df590b7",
+          "scrub": {
+            "username": 1
+          }
+        },
+        {
+          "path": "bin/_smoke-notes.ts",
+          "bytes": 3871,
+          "sha256": "35a60df52828ae300750c0510289ffc907cd6f5c60406a2be03c65d5894e6292",
+          "scrub": {}
+        },
+        {
+          "path": "bin/_smoke-parity.ts",
+          "bytes": 7399,
+          "sha256": "602cd14e4b81acc8299dea2a4871025de205cdd2db29ac7027b966e4a3d7c487",
+          "scrub": {}
+        },
+        {
+          "path": "bin/_smoke-persistence.mjs",
+          "bytes": 6187,
+          "sha256": "096f68762e456c43c966354ae2e1cca3d00de818f4b062a981923ac7e14926e6",
+          "scrub": {}
+        },
+        {
+          "path": "bin/_smoke-provider-health.mjs",
+          "bytes": 5396,
+          "sha256": "288e58d8fb170c715f727b520d40cdbb8eede97166e5464d2970de5d9511c66a",
+          "scrub": {}
+        },
+        {
+          "path": "bin/_smoke-questions.ts",
+          "bytes": 2821,
+          "sha256": "19b8862ce6e6507ae53a3f30d5f2fece2f8d9558e96f6dd900f12f67f602758a",
+          "scrub": {}
+        },
+        {
+          "path": "bin/_smoke-state-map.mjs",
+          "bytes": 7776,
+          "sha256": "6bba8f2f064f96cba02dc34550b0e23dfd1748ac68c89b8907c4d14a3fdc3c53",
+          "scrub": {}
+        },
+        {
+          "path": "bin/_smoke-watchdog.mjs",
+          "bytes": 8172,
+          "sha256": "c546ecce182e1a6849755d2e98efb918ce080f2225a0dad6698beacf682af6ba",
+          "scrub": {}
+        },
+        {
+          "path": "bin/secure-paseo.ps1",
+          "bytes": 7136,
+          "sha256": "8f251829aef22ac1a66ea6bdec3e8228fad5aaaadaa5241c3de9553dc905e62d",
+          "scrub": {}
+        },
+        {
+          "path": "bin/verify.mjs",
+          "bytes": 3995,
+          "sha256": "6ef6dce4be3620c40a2a61e01d0af23823f86c7e07f19e51c1376809ea450afc",
+          "scrub": {}
+        },
+        {
+          "path": "bin/watchdog-scan.mjs",
+          "bytes": 1356,
+          "sha256": "f795b1c9873d25f4717668629eee2ee384b8223572075c6ccdb0b2e20394d2e9",
+          "scrub": {}
+        },
+        {
+          "path": "bin/wf.mjs",
+          "bytes": 25423,
+          "sha256": "a2c55a11cdab60f0912fa66d468a337c072c16e6918323c037df7df82278ea0d",
+          "scrub": {}
+        },
+        {
+          "path": "client/board.tsx",
+          "bytes": 37896,
+          "sha256": "d16f5d162075db9ad608019bcb5868c39834bf2624991b59865e1d0536f96fe9",
+          "scrub": {}
+        },
+        {
+          "path": "client/cards.tsx",
+          "bytes": 6259,
+          "sha256": "bd5ea456b3548d2c46028af885a82f07ef28af2a5cc2672f0b79e11918b2c426",
+          "scrub": {}
+        },
+        {
+          "path": "client/ding.ts",
+          "bytes": 1128,
+          "sha256": "870db44ec860c20f37721b82cdfb252a8a1f4fe6c03551ca28e5612e4b69bce9",
+          "scrub": {}
+        },
+        {
+          "path": "client/goal-popover.tsx",
+          "bytes": 17862,
+          "sha256": "57be8cf33702730d3028464d24fe9607af9e49fa35754f4fcbf953fc0cac986c",
+          "scrub": {}
+        },
+        {
+          "path": "client/monitor.tsx",
+          "bytes": 27137,
+          "sha256": "239abd7b0d57aabf83df6db998c485c5c87e48ea7c59cbc6bad2eb778d32320c",
+          "scrub": {}
+        },
+        {
+          "path": "client/notes.tsx",
+          "bytes": 1089,
+          "sha256": "e1cc82147ac4a5f15c3bbfa3ba62d6891a186bbf62c0fb3a9ad0f832a7c3bb6c",
+          "scrub": {}
+        },
+        {
+          "path": "client/parity.tsx",
+          "bytes": 25202,
+          "sha256": "4ca5eef87dacf7c4774476cb5a5bf16e643f0c5f423be4ff2bb1f810d7ef53e4",
+          "scrub": {}
+        },
+        {
+          "path": "client/pills.ts",
+          "bytes": 11711,
+          "sha256": "30d1ae9655a4c6cb6b02a27eaf255c85c715ecf9ab6fd88a0667f5b255b4cc69",
+          "scrub": {}
+        },
+        {
+          "path": "client/web.ts",
+          "bytes": 2445,
+          "sha256": "adfb035b7d814f533ddaf6c6dabcde4dbc0560fb46d0eb8aafce44f6d1a518ae",
+          "scrub": {}
+        },
+        {
+          "path": "index.client.tsx",
+          "bytes": 12024,
+          "sha256": "6ab689fb2af75bdb1a529b79d6b9a109bd5e947bcb78c960977baab489aad5ee",
+          "scrub": {}
+        },
+        {
+          "path": "index.server.ts",
+          "bytes": 22368,
+          "sha256": "efca0a683a7c3072a853943ab7d0b8d965b5f83a7fa26b443d5634051df2becf",
+          "scrub": {}
+        },
+        {
+          "path": "OVERVIEW.md",
+          "bytes": 2071,
+          "sha256": "3c308abf0b5de354ffbf527b859221af96ae32e1e8e4193b468e39cfe32bf757",
+          "scrub": {}
+        },
+        {
+          "path": "OVERVIEW.zh-CN.md",
+          "bytes": 1950,
+          "sha256": "4e86f07206864c10096051fecae09ffb316d36f0d2a0efe8b8b56f6e2c740b2a",
+          "scrub": {}
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 151581,
+          "sha256": "c326fcb51eed9783d499455c54b754ef84b72d7fc3386e84dfc2bc6918544c6a",
+          "scrub": {}
+        },
+        {
+          "path": "package.json",
+          "bytes": 641,
+          "sha256": "38de3d1a8fae21f99f6e2820c0b51f3f19bef2d17a53ddebfcb907911cb82ec2",
+          "scrub": {}
+        },
+        {
+          "path": "paseo-plugin.json",
+          "bytes": 342,
+          "sha256": "cea2385d98465b41a78e76a50822cedd91d1bfdf7416c0ef3f17009bfe456a80",
+          "scrub": {}
+        },
+        {
+          "path": "server/actions.ts",
+          "bytes": 13480,
+          "sha256": "591fffd30baffbe5129d46f3d9beb0b0255ebdfe28f684efe4886fd5a0910e2e",
+          "scrub": {}
+        },
+        {
+          "path": "server/agent-mode.ts",
+          "bytes": 5045,
+          "sha256": "7dd8896bc1b822d4a158f6d4633132e0f897188f5d7620aef0865bc7be9f7360",
+          "scrub": {}
+        },
+        {
+          "path": "server/attention.ts",
+          "bytes": 4741,
+          "sha256": "3d6960d23f253c558efeae6a539af470e9ea4389bd5cf82147c016102e00d585",
+          "scrub": {}
+        },
+        {
+          "path": "server/balance.d.mts",
+          "bytes": 57,
+          "sha256": "ca21911abfb65a9602f1d1857575c3c8751c269c29809ecad6f56e01937034b7",
+          "scrub": {}
+        },
+        {
+          "path": "server/balance.mjs",
+          "bytes": 956,
+          "sha256": "c7d2d4690242e8c86d1ebc2f04ed06f78560e05c7f0ad21ed2c4af65b2ba7d8e",
+          "scrub": {}
+        },
+        {
+          "path": "server/capabilities.ts",
+          "bytes": 13751,
+          "sha256": "a9681b0c6906bc830862fd3b15bee2ec1c3add88b19c50091447d1fedad20ff1",
+          "scrub": {}
+        },
+        {
+          "path": "server/compat.d.mts",
+          "bytes": 914,
+          "sha256": "071ef39ff7046f63b89728e26ac1bb9914ffa5ac2d3398024ad25585b87fed45",
+          "scrub": {}
+        },
+        {
+          "path": "server/compat.mjs",
+          "bytes": 8647,
+          "sha256": "872ed13624a4dc6a7431cd8df4e7d705e3f11993166ac980eebfe2e205320812",
+          "scrub": {}
+        },
+        {
+          "path": "server/event-store.d.mts",
+          "bytes": 1691,
+          "sha256": "a46a83d3ba5889fb0868e7fa80a8f8c5bac03902e9c6a7dc18ffa3c7e8d83a39",
+          "scrub": {}
+        },
+        {
+          "path": "server/event-store.mjs",
+          "bytes": 19472,
+          "sha256": "dee7ce14487cc745efd267081c7ece7c10730ba07613ed5883633aeb7c2bf88a",
+          "scrub": {}
+        },
+        {
+          "path": "server/goal-verify.ts",
+          "bytes": 3480,
+          "sha256": "6184996c478a9631fe545c495f38d3cbea2dad116f7b45175f30a52365bcf895",
+          "scrub": {}
+        },
+        {
+          "path": "server/goals.ts",
+          "bytes": 25975,
+          "sha256": "de6f6b1bfa90700778fccb6559260278c479ec68605d2e19a094834499fc737c",
+          "scrub": {}
+        },
+        {
+          "path": "server/handoff-tool.ts",
+          "bytes": 2907,
+          "sha256": "c5d14e4c63e020060658be3c9822220f9d884783e6a10e696b0123369e1b79f8",
+          "scrub": {}
+        },
+        {
+          "path": "server/handoff-writer.ts",
+          "bytes": 3504,
+          "sha256": "800ec895318b9c1dc4c074bcbc006beca8b0062f6e39f201ce9c41d2a19213b5",
+          "scrub": {}
+        },
+        {
+          "path": "server/handoff.ts",
+          "bytes": 7918,
+          "sha256": "0e7a088049710588b20973b48b3aecf56e0f9a297eb5ff59136223044ad9a2ac",
+          "scrub": {}
+        },
+        {
+          "path": "server/hooks.ts",
+          "bytes": 10359,
+          "sha256": "7f269540d5d088306e1fcf8f3edaee8d6d0faacab9ff7eef0db743e3e1e0626b",
+          "scrub": {}
+        },
+        {
+          "path": "server/job-store.d.mts",
+          "bytes": 1054,
+          "sha256": "5c7dc5c03b089a14686ef09c31f1e6a048b800a33d227a76a4c23905b74b8811",
+          "scrub": {}
+        },
+        {
+          "path": "server/job-store.mjs",
+          "bytes": 4342,
+          "sha256": "4c908c4a81af451ba672fcc18d3f4d892b56aa4a41b9ecaa795c2f35c0478195",
+          "scrub": {}
+        },
+        {
+          "path": "server/lifecycle.ts",
+          "bytes": 2138,
+          "sha256": "4aaf8b01100e1e740e5fde26647f9b04b7de62fa715c2ba3b66ce35fc1feaa18",
+          "scrub": {}
+        },
+        {
+          "path": "server/memory.d.mts",
+          "bytes": 1279,
+          "sha256": "2103bc8aa3f1c167dcf1851bc8b4e790304db94633faee41a86723eb768f0cd3",
+          "scrub": {}
+        },
+        {
+          "path": "server/memory.mjs",
+          "bytes": 5158,
+          "sha256": "7735433c44a0fab87e50bda29ef0da76a8fee392d418b2bfe3e5218e5045c90a",
+          "scrub": {}
+        },
+        {
+          "path": "server/monitor.ts",
+          "bytes": 14478,
+          "sha256": "24a9e16412606f3cbf4822bfeae4824cc50d17d62746c554a586819978232ecc",
+          "scrub": {}
+        },
+        {
+          "path": "server/names.ts",
+          "bytes": 8888,
+          "sha256": "42631381fe849233931a2d73f0baa36ad61f23dcdc961ba41054b44ea94aa6f8",
+          "scrub": {}
+        },
+        {
+          "path": "server/permits.ts",
+          "bytes": 9102,
+          "sha256": "2d0709c4e08cf66a2b4b4770501289b1f95075e8f38b13afc1e4d19f251160c7",
+          "scrub": {}
+        },
+        {
+          "path": "server/provider-health.d.mts",
+          "bytes": 2094,
+          "sha256": "f764397e65b168b91440256ca947a2594120f01eb35a36cbc74a744d19ccdaea",
+          "scrub": {}
+        },
+        {
+          "path": "server/provider-health.mjs",
+          "bytes": 8246,
+          "sha256": "2b60d2c6b7484379a6132d1dbada39817180b4f307d8c8ab52d8bdf06afad3bf",
+          "scrub": {}
+        },
+        {
+          "path": "server/questions.ts",
+          "bytes": 11315,
+          "sha256": "6ac2b7373afa8cead61fda66eaa88fc5a983cfe6a2169b102f6df5784227a443",
+          "scrub": {}
+        },
+        {
+          "path": "server/quota.d.mts",
+          "bytes": 403,
+          "sha256": "831ed1c1d0ebfeeb6e78d6cfd2a15116bfd6e364f7fee30a0fae67bc30308cef",
+          "scrub": {}
+        },
+        {
+          "path": "server/quota.mjs",
+          "bytes": 5053,
+          "sha256": "e661e3d4fc225f0f828132027776342daf2c1a1f06ed89ba1cb780122c32cfd0",
+          "scrub": {}
+        },
+        {
+          "path": "server/relay.ts",
+          "bytes": 31115,
+          "sha256": "b75c77067fc87f4fc68c2ae913c9244243ce65271c943678bc1b6ae3f9d3d23e",
+          "scrub": {}
+        },
+        {
+          "path": "server/scheduler.ts",
+          "bytes": 12196,
+          "sha256": "1ae869ccd07879794719ab8f6796a9bf162810638532d0688918f596ce7c07db",
+          "scrub": {}
+        },
+        {
+          "path": "server/secrets.d.mts",
+          "bytes": 162,
+          "sha256": "11272c7d90c5e3ff109d1a9f8cc24a53d1029098c632e9cf71fa35eed5ed65d0",
+          "scrub": {}
+        },
+        {
+          "path": "server/secrets.mjs",
+          "bytes": 1264,
+          "sha256": "cde3fe140720b355949004e5a4a66fac8f41010aedcc7e48f9171ace9f0d10b8",
+          "scrub": {}
+        },
+        {
+          "path": "server/share.ts",
+          "bytes": 8033,
+          "sha256": "8cbee9c221425f3aee5a4f52a387822e604eae02a12ca2f81416298d83f470e6",
+          "scrub": {}
+        },
+        {
+          "path": "server/state-map.d.mts",
+          "bytes": 959,
+          "sha256": "e0a6665eb2dfa332040f3760e076e0320e07950200041d2e441ebfbfc9d59f6f",
+          "scrub": {}
+        },
+        {
+          "path": "server/state-map.mjs",
+          "bytes": 16909,
+          "sha256": "adcf5a6e9f926be1ec89a7574da4accc76f9d522fb3c167da29cbb1d7b66012b",
+          "scrub": {}
+        },
+        {
+          "path": "server/store.ts",
+          "bytes": 25750,
+          "sha256": "c6b2cef7ccf9fd6e8445476645ab5489865ead1644de0a98c2b2d55e413d1b55",
+          "scrub": {}
+        },
+        {
+          "path": "server/summarize.ts",
+          "bytes": 14993,
+          "sha256": "02e7d37ebafade09a03865626be4735afce8d50e9f5e08462a3a0662afefe62d",
+          "scrub": {}
+        },
+        {
+          "path": "server/tasks.ts",
+          "bytes": 9557,
+          "sha256": "60cd51702b152c20c6c826663112147ffbd1e6bd53bfa0df11b1e29b4bfb5ba9",
+          "scrub": {}
+        },
+        {
+          "path": "server/tool-usage.ts",
+          "bytes": 1451,
+          "sha256": "b71182a5ac79d16db4500294ba752c7c10a800b0c6d1aa6663ad3fc4e9bdea43",
+          "scrub": {}
+        },
+        {
+          "path": "server/usage-source.ts",
+          "bytes": 1747,
+          "sha256": "dc8d5d80d6293bde52d6f1f99677bbbeda7fe291b28af1a43718f088288d8811",
+          "scrub": {}
+        },
+        {
+          "path": "server/watchdog.d.mts",
+          "bytes": 2915,
+          "sha256": "b7298ba50008bffbfd4d23d3771ca19544acbb8b83e0770e0e66dfe85ccea839",
+          "scrub": {}
+        },
+        {
+          "path": "server/watchdog.mjs",
+          "bytes": 19194,
+          "sha256": "8030e84d2f7502bada22a756fe63025935d476008188252975e57113dba2abda",
+          "scrub": {}
+        },
+        {
+          "path": "shared/actions.ts",
+          "bytes": 5215,
+          "sha256": "59eb49df2164ed016b7aa6393aa5a4bfb14d0dfa9a8467f70d9d0951fcd233ff",
+          "scrub": {}
+        },
+        {
+          "path": "shared/attention.ts",
+          "bytes": 2409,
+          "sha256": "b005ab2011e7eaf2c3882d4be32a3cd21b50cc0a50ade118c4957d7fb3b1d8e5",
+          "scrub": {}
+        },
+        {
+          "path": "shared/audio.ts",
+          "bytes": 1700,
+          "sha256": "e03f7af78169770e7400b0ca7e91f31b0c28d1fff3e2d0ff5d5877507cf50342",
+          "scrub": {}
+        },
+        {
+          "path": "shared/board.ts",
+          "bytes": 7502,
+          "sha256": "9c31e87eeda84d74c5cbc2df3342922c83d77eeef6203c4766da5b2d3370b377",
+          "scrub": {}
+        },
+        {
+          "path": "shared/notes.ts",
+          "bytes": 4148,
+          "sha256": "8af2494a38227990a861e3e7296f8a12cdf65d6b2af9e2e220ee4caac41f73b2",
+          "scrub": {}
+        },
+        {
+          "path": "shared/parity.ts",
+          "bytes": 14295,
+          "sha256": "addc9a7c71b0e108a2af7d1d76b739f065df9f13684f32e624c391389ae6ecab",
+          "scrub": {}
+        },
+        {
+          "path": "shared/quota-report.ts",
+          "bytes": 4701,
+          "sha256": "46d73dea45ed89ffe80c1864907e1a3c94a6dc2bd621aaaf43ec65abf1fefaec",
+          "scrub": {}
+        },
+        {
+          "path": "shared/routing.d.mts",
+          "bytes": 588,
+          "sha256": "ed29c826f5df3aadbae48136db492c2cb78aad0da272ce081d51deb0fb5f1da6",
+          "scrub": {}
+        },
+        {
+          "path": "shared/routing.mjs",
+          "bytes": 8430,
+          "sha256": "968ea7820e54288efdf28f82a41dd111721ada62220fd60b5830e521647f70b5",
+          "scrub": {}
+        },
+        {
+          "path": "shared/worklines.d.mts",
+          "bytes": 939,
+          "sha256": "c2f48a63400cd9fda1a108efa39155c21b15dbb43f4fffc4d6616b7cb98a7e9e",
+          "scrub": {}
+        },
+        {
+          "path": "shared/worklines.mjs",
+          "bytes": 4916,
+          "sha256": "446fe5e2af3a86053d0c36f2ba29c02009f8327458a706e001e0703b7a376ad1",
+          "scrub": {}
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 484,
+          "sha256": "fcd8d0af4ceaf8090dac05b5e884700d906975ada3571fd914a1261d8830b169",
+          "scrub": {}
+        }
+      ]
+    },
+    "acp-shellfix": {
+      "source": "${HOME}/.paseo/acp-shellfix",
+      "count": 6,
+      "files": [
+        {
+          "path": "acp-shellfix.js",
+          "bytes": 5689,
+          "sha256": "48172e5dbb917b86b84655a943c0a92e4f1c46f49135fda2b4ab3079b27de7d9",
+          "scrub": {}
+        },
+        {
+          "path": "apply-shellfix.js",
+          "bytes": 3703,
+          "sha256": "34d1f0a28d1381a32cf85cd116d91d8f909b98d9796c8e30c1ca3848e4b99174",
+          "scrub": {}
+        },
+        {
+          "path": "probe-all.js",
+          "bytes": 3403,
+          "sha256": "735cabc3cf71cf8d4afccd2cbee705a03eb9fdf24a0ace30454f916672dd4ac5",
+          "scrub": {}
+        },
+        {
+          "path": "README.md",
+          "bytes": 5293,
+          "sha256": "0809de74f7001b53042ec8d6c026183f4f483576249332cc676ed410ea487615",
+          "scrub": {
+            "username": 1
+          }
+        },
+        {
+          "path": "test-acp-init.js",
+          "bytes": 2780,
+          "sha256": "fdad2d084ba90727239e20a377c2877c8e4fc830d35c1ab769c5e0bc63d33415",
+          "scrub": {}
+        },
+        {
+          "path": "test-e2e.js",
+          "bytes": 1984,
+          "sha256": "f286369c7b7ad0cf36c380f65c721fe644f33d63b50fb6ffa97dd59420c798ca",
+          "scrub": {}
+        }
+      ]
+    },
+    "acp-inbox": {
+      "source": "${HOME}/.paseo/acp-inbox",
+      "count": 5,
+      "files": [
+        {
+          "path": "_check_chain.ps1",
+          "bytes": 1723,
+          "sha256": "f014d453633b5134a68d602b37cbd89ee6fc4771c458e3fda1c8b1fed2e1a0fd",
+          "scrub": {}
+        },
+        {
+          "path": "_check_shim.ps1",
+          "bytes": 459,
+          "sha256": "6e8111254210b0007910da6c7de8e8228d5bfcaaefe16aeb81b9dfe7afa7a350",
+          "scrub": {}
+        },
+        {
+          "path": "_selfcheck_chain.ps1",
+          "bytes": 672,
+          "sha256": "7adb52fcb552145c9a267fc7ae3b610623f6f72d13b21e17101bfcefed8cf925",
+          "scrub": {}
+        },
+        {
+          "path": "acp-inbox.js",
+          "bytes": 5644,
+          "sha256": "146094998deb1257653c64f58336b88ca34bc1c30dc36d1074bc558893f0050b",
+          "scrub": {}
+        },
+        {
+          "path": "README.md",
+          "bytes": 5205,
+          "sha256": "a25fb059d15e43ebdae39245f428fd2eaf4119a4533c5d6b66c0cfa7786754b8",
+          "scrub": {
+            "windows-home-path": 3
+          }
+        }
+      ]
+    },
+    "skin": {
+      "source": "${HOME}/Tools/paseo-plugins/paseo-skin",
+      "count": 18,
+      "files": [
+        {
+          "path": "client/apply.ts",
+          "bytes": 2118,
+          "sha256": "eb41b07636d5230aab4815a2148b0e4601104fd3c02d4ff944079a57b5fce2c2",
+          "scrub": {}
+        },
+        {
+          "path": "client/resolve.ts",
+          "bytes": 719,
+          "sha256": "d6f9f2ed5545392e0be61521a2905fde5e5d2627cc89af867e7a9566a73ec995",
+          "scrub": {}
+        },
+        {
+          "path": "client/settings-screen.tsx",
+          "bytes": 19471,
+          "sha256": "de87d614b90557ba92569068245ea2afde03019598fb7580eab2be66423dccbd",
+          "scrub": {}
+        },
+        {
+          "path": "client/web/appearance.ts",
+          "bytes": 2224,
+          "sha256": "2a206eb49d1b50315a4e253d3ae73b3ca408352329c145154dffe33c74e03ef6",
+          "scrub": {}
+        },
+        {
+          "path": "client/web/background.ts",
+          "bytes": 5008,
+          "sha256": "d4ca0f00c9ef73999bbd3f6da94f92be4f983f78801ab9875108bdbc66446aa4",
+          "scrub": {}
+        },
+        {
+          "path": "client/web/dom.ts",
+          "bytes": 2224,
+          "sha256": "abbd37838bbcde2491214573fce2c66d2f3fb2950d18b0858ec689c0fa65e899",
+          "scrub": {}
+        },
+        {
+          "path": "client/web/fonts.ts",
+          "bytes": 2323,
+          "sha256": "f6b732c46450e5346e6e08ddb4f64874d08cc98705917fb4edeeb7c60efa868b",
+          "scrub": {}
+        },
+        {
+          "path": "client/web/polish.ts",
+          "bytes": 1240,
+          "sha256": "e5edba109662190bf05e98fa6c02e42c6793ce734b8153b5dc8b128ff2cbb9e7",
+          "scrub": {}
+        },
+        {
+          "path": "index.client.tsx",
+          "bytes": 2246,
+          "sha256": "7f6d3f77f5a2618b1f90784f0a2d2c2dfbc165bec2dacad9b29f8e620802198e",
+          "scrub": {}
+        },
+        {
+          "path": "index.server.ts",
+          "bytes": 2404,
+          "sha256": "7c96bdb35f89d3f9628a0a213c02b088e8d34bb0260737ca07c81ca110bb0047",
+          "scrub": {
+            "username": 1
+          }
+        },
+        {
+          "path": "package-lock.json",
+          "bytes": 150355,
+          "sha256": "bc5bb7573bb55889e1b185a6a1939f3c0eed2917afe28afc7fec1f8aa1527fb2",
+          "scrub": {}
+        },
+        {
+          "path": "package.json",
+          "bytes": 463,
+          "sha256": "6325c9729d0d3e580e873faa4667e5e021c8010bdd7b7dc560eca32ffc895919",
+          "scrub": {}
+        },
+        {
+          "path": "paseo-plugin.json",
+          "bytes": 211,
+          "sha256": "aaeb69b65b98b329751995f510025183c3f12cd370cea5886513ee84e9c92734",
+          "scrub": {}
+        },
+        {
+          "path": "shared/palette.ts",
+          "bytes": 4636,
+          "sha256": "e711423e6e0d1e423dbd14426b3bf079b6d670266c2fc0d25c91cd21906bda14",
+          "scrub": {}
+        },
+        {
+          "path": "shared/presets.ts",
+          "bytes": 1433,
+          "sha256": "a60befdcbff7c2cca0a6bc1a1665f972f1206c75ccc3acca3efc4a33a1797250",
+          "scrub": {}
+        },
+        {
+          "path": "shared/rpc.ts",
+          "bytes": 820,
+          "sha256": "837a1653bfa7277ad9b152875cf4193debb7c72200da25e3328d2c86baa379d0",
+          "scrub": {}
+        },
+        {
+          "path": "shared/settings.ts",
+          "bytes": 1949,
+          "sha256": "98baed20d440b950c2263a0dce9c58731a1cb676dc345f45d58604c624fa7260",
+          "scrub": {}
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 367,
+          "sha256": "3c432fedb77e2dbcb0b59a818fbd514756eb53ee0a2ffba845305f50978c9e5d",
+          "scrub": {}
+        }
+      ]
+    },
+    "github-projects": {
+      "source": "${HOME}/Tools/paseo-plugins/github-projects",
+      "count": 13,
+      "files": [
+        {
+          "path": "client/archive.tsx",
+          "bytes": 6971,
+          "sha256": "d0507b5d5bd7a5ab88239447fb920108e0f130f84d252567c8a1a53645c0738f",
+          "scrub": {}
+        },
+        {
+          "path": "client/screen.tsx",
+          "bytes": 7979,
+          "sha256": "31f3c6ba7180ed1c50f724f2ac27f08e18b4121b2d402ec285a29b1f375663c6",
+          "scrub": {}
+        },
+        {
+          "path": "client/sidebar.tsx",
+          "bytes": 961,
+          "sha256": "250fcbca25662bec986eb6426c6ca733d9f84a9ef0b7e4ad77d926e9267f5cc9",
+          "scrub": {}
+        },
+        {
+          "path": "index.client.tsx",
+          "bytes": 460,
+          "sha256": "1fe5915296cb0fbaa3f603c0b586c62df8f388781fed0cbe7ee6d0475e1d63a4",
+          "scrub": {}
+        },
+        {
+          "path": "index.server.ts",
+          "bytes": 957,
+          "sha256": "4e8ff3125531c6497f52b80e690c5d5b273059714fa174a5620d5b8ca8bca946",
+          "scrub": {}
+        },
+        {
+          "path": "package.json",
+          "bytes": 564,
+          "sha256": "b80084f4bf69e016d2a4163e5bb94626bc8d34d5bdd9a5cd1f7bad084c67f280",
+          "scrub": {}
+        },
+        {
+          "path": "paseo-plugin.json",
+          "bytes": 121,
+          "sha256": "d69eccb452d0838cfda819cc16a303d0d01ce76ae6b25d22847c7740f50975c2",
+          "scrub": {}
+        },
+        {
+          "path": "README.md",
+          "bytes": 4274,
+          "sha256": "13100a5598a0ee5a1b2069c2888d1774fe07676099eabcba735f5e67a985184e",
+          "scrub": {
+            "windows-home-path": 1
+          }
+        },
+        {
+          "path": "server/archive.ts",
+          "bytes": 16272,
+          "sha256": "97632a529ddd80c013c4c5f01850686645a81ab680a0b98f4e8ac134918aa220",
+          "scrub": {}
+        },
+        {
+          "path": "server/detail.ts",
+          "bytes": 2962,
+          "sha256": "1e5e45bba15d349f0824fed7d475ca30691d73d36b426f00d4a19345f87aad29",
+          "scrub": {}
+        },
+        {
+          "path": "server/source.ts",
+          "bytes": 6566,
+          "sha256": "ef5dc5ecd9863afd1b11ca1341aedb26aa14a27a94ac29f6018290cbcc462c75",
+          "scrub": {}
+        },
+        {
+          "path": "shared/projects.ts",
+          "bytes": 2220,
+          "sha256": "7788ffbee5a0df4e6a93c7bd3c3f851a71f8c49025c986002a0b2a250b4ffe62",
+          "scrub": {}
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 414,
+          "sha256": "d0a3aa440d2bb4091879eb8f6c7c7656c36561aa72383ff61c36d3b3aafca133",
+          "scrub": {}
+        }
+      ]
+    },
+    "glass": {
+      "source": "${HOME}/Tools/paseo-glass",
+      "count": 4,
+      "files": [
+        {
+          "path": "paseo-glass.cmd",
+          "bytes": 42,
+          "sha256": "338cfc6af68724e64975dec122d664d18055b0f9d9799f15ae03f8c7c6d7691e",
+          "scrub": {}
+        },
+        {
+          "path": "paseo-glass.py",
+          "bytes": 8188,
+          "sha256": "bb46a253b693796c98a145b7727e477f06c44c5778d27681ee5f3a874a10017c",
+          "scrub": {}
+        },
+        {
+          "path": "README.md",
+          "bytes": 3101,
+          "sha256": "1c5f413ea3efd8909644f294cd551b5a585e1884ee0ff09c4e713e3bf861e8a7",
+          "scrub": {
+            "windows-home-path": 6
+          }
+        },
+        {
+          "path": "start.vbs",
+          "bytes": 1802,
+          "sha256": "fdefb3cd31cdf0c623b1ababeed835de4df54e4ce07055d47dde2a8a3278fb89",
+          "scrub": {}
+        }
+      ]
+    }
+  },
+  "skipped": {
+    "usage-panel": "该插件的 server/ 与 bin/ 是各家私有接口抓取、浏览器 cookie 读取、自动领取额度脚本；只发 client 渲染层会得到一个装不起来的半成品。默认关闭，若要发需逐文件确认定性。"
+  },
+  "scrubTotals": {
+    "username": 3,
+    "windows-home-path": 10
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "glass",
+  "name": "整窗半透明工具",
+  "desc": "用 Win32 的 WS_EX_LAYERED + SetLayeredWindowAttributes 给 Paseo 主窗口加整体透明，透出桌面壁纸。插件 API 碰不到 Electron 窗口参数，所以这是独立的小工具，由 skin 的「窗口」层转调。",
+  "kind": "tool",
+  "requires": { "os": ["windows"], "python": ">=3.9" },
+  "install": {
+    "copyTree": { "from": "src", "to": "{PASEO_HOME}/paseo-kit/paseo-glass" }
+  },
+  "uninstall": { "removeTree": "{PASEO_HOME}/paseo-kit/paseo-glass" },
+  "verify": { "exists": "{PASEO_HOME}/paseo-kit/paseo-glass/paseo-glass.py" },
+  "notes": "不注册插件、不改 config.json，卸载就是删目录。开机自启由 start.vbs 负责，安装器不自动启用，需要你自己放到启动项。"
+}

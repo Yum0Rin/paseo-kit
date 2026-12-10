@@ -1,0 +1,22 @@
+{
+  "id": "acp-shellfix",
+  "name": "ACP shell 兼容层",
+  "desc": "Windows 上 Paseo 会在 ACP initialize 里对所有客户端声明 terminal=true，导致 agent 的 Bash 命令被宿主接走、按 cmd.exe 语义执行，pwd / && / 2>/dev/null 全部失败。本模块在协议层把 terminal 能力协商掉，agent 回落到自己探测的 shell（Git Bash）。不改安装包，Paseo 升级不覆盖。",
+  "kind": "proxy",
+  "requires": { "paseo": ">=0.15.3", "node": ">=18" },
+  "install": {
+    "copyTree": { "from": "src", "to": "{PASEO_HOME}/acp-shellfix" },
+    "wrapProviders": {
+      "ids": "auto-acp",
+      "proxy": "{PASEO_HOME}/acp-shellfix/acp-shellfix.js",
+      "position": "outer",
+      "env": { "ACP_SHELLFIX": "1" }
+    }
+  },
+  "uninstall": {
+    "unwrapProviders": "{PASEO_HOME}/acp-shellfix/acp-shellfix.js",
+    "removeTree": "{PASEO_HOME}/acp-shellfix"
+  },
+  "verify": { "command": "node --check {PASEO_HOME}/acp-shellfix/acp-shellfix.js" },
+  "notes": "自检只做载荷落地与语法校验。功能级验证跑 `node {PASEO_HOME}/acp-shellfix/probe-all.js`（逐个 ACP provider 探测 initialize 回包，全部正常才 exit 0），单个 provider 用 `node {PASEO_HOME}/acp-shellfix/test-acp-init.js <providerId>`。"
+}

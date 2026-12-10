@@ -1,0 +1,9 @@
+{
+  "id": "paseo-skin",
+  "name": "皮肤工坊",
+  "description": "主题、字体、背景与界面美化：一套自己调的皮肤系统。",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.15.3"
+  }
+}

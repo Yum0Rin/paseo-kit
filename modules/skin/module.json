@@ -1,0 +1,17 @@
+{
+  "id": "skin",
+  "name": "皮肤工坊",
+  "desc": "主题 / 字体 / 背景 / 美化 / 窗口五层，各自可单独开关。主题由 OKLCH 明度阶梯派生 8 个颜色 token，再用 WCAG 对比度兜底（正文 ≥7:1，次要文字 ≥4.5:1）。默认全关，装完不动外观。",
+  "kind": "plugin",
+  "requires": { "paseo": ">=0.15.3", "node": ">=18", "modules": { "optional": ["glass"] } },
+  "install": {
+    "copyTree": { "from": "src", "to": "{PASEO_HOME}/paseo-kit/paseo-skin" },
+    "paseoPlugin": "paseo-skin"
+  },
+  "uninstall": {
+    "paseoPlugin": "paseo-skin",
+    "removeTree": "{PASEO_HOME}/paseo-kit/paseo-skin"
+  },
+  "verify": { "exists": "{PASEO_HOME}/paseo-kit/paseo-skin/paseo-plugin.json" },
+  "notes": "整窗半透明那一层需要 glass 模块；没装也能用，只是窗口透明不可用。宿主改版会让背景锚点失效，设置页「已接管 N 个布局区域」显示 0 就说明要更新锚点表。"
+}
