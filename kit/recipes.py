@@ -42,6 +42,8 @@ class Recipe:
     portable: bool = True
     recommend: bool = False
     inbox: bool = False
+    warning: str = ""
+    official: bool = True
     raw: dict = field(default_factory=dict)
 
     # ---------- 依赖状态 ----------
@@ -202,6 +204,8 @@ def load(path: Path = PROVIDERS_FILE) -> list[Recipe]:
                 portable=item.get("portable", True),
                 recommend=item.get("recommend", False),
                 inbox=item.get("inbox", False),
+                warning=item.get("warning", ""),
+                official=item.get("official", True),
                 raw=item,
             )
         )

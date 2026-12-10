@@ -255,6 +255,38 @@ def provision(
     return result
 
 
+def verify_acp(recipe_id: str, log: Callable[[str], None] = NOOP) -> tuple[bool, str]:
+    """接线 + 登录之后跑一次真实 ACP initialize 握手，把"我配好了"变成"通了"。
+
+    探测脚本是 acp-shellfix 载荷里的 test-acp-init.js，它自己读 os.homedir()/.paseo，
+    不认 PASEO_HOME 覆盖 —— 所以离线/沙盒下它测的是真机配置，必须显式拒绝而不是给个假结果。
+    """
+    if env.offline():
+        return False, "离线模式（PASEO_KIT_OFFLINE）下不做握手验证：探测脚本读真实 ~/.paseo"
+
+    probe = Path(env.expand("{PASEO_HOME}/acp-shellfix/test-acp-init.js"))
+    if not probe.is_file():
+        alt = catalog.MODULES_DIR / "acp-shellfix" / "src" / "test-acp-init.js"
+        probe = alt if alt.is_file() else None
+    if probe is None:
+        return False, "找不到 ACP 握手探测脚本，先安装 acp-shellfix 模块"
+
+    cfg = config.load()
+    spec = config.providers(cfg).get(recipe_id)
+    if not spec:
+        return False, f"配置里没有 provider {recipe_id}，先装配它"
+    if spec.get("enabled") is False:
+        return False, f"{recipe_id} 处于未启用状态（必填项还没填全），补完 env 再验证"
+
+    rc, out = _run([env.node_path(), probe.as_posix(), recipe_id, "--timeout", "25000"], timeout=60)
+    ok = rc == 0
+    tail = "\n".join(out.splitlines()[-6:]) if out else ""
+    log(f"握手 {recipe_id}：{'通过' if ok else f'未通过（exit {rc}）'}")
+    if tail:
+        log(tail)
+    return ok, tail
+
+
 def inspect_providers() -> list[dict]:
     """给界面用：配方里每个 ACP 在本机的真实状态。"""
     from . import recipes
@@ -295,6 +327,8 @@ def inspect_providers() -> list[dict]:
                 "login_hint": rec.login.get("hint", ""),
                 "login_mode": rec.login.get("mode", ""),
                 "env_spec": rec.env_spec,
+                "warning": rec.warning,
+                "official": rec.official,
             }
         )
     return out

@@ -42,6 +42,7 @@ class App(ctk.CTk):
         self.selected: catalog.Module | None = None
 
         self.acp_recipes: list[recipes.Recipe] = []
+        self.acp_verify_labels: dict[str, ctk.CTkLabel] = {}
         self.acp_state: dict[str, dict] = {}
         self.acp_vars: dict[str, tk.BooleanVar] = {}
         self.acp_rows: dict[str, ctk.CTkFrame] = {}
@@ -159,6 +160,7 @@ class App(ctk.CTk):
         self.acp_vars.clear()
         self.acp_rows.clear()
         self.acp_env_entries.clear()
+        self.acp_verify_labels.clear()
         try:
             self.acp_state = {i["id"]: i for i in actions.inspect_providers()}
         except Exception as exc:  # noqa: BLE001
@@ -214,6 +216,8 @@ class App(ctk.CTk):
                 text += f"\n修复：{st['fix']}"
         if not rec.portable:
             text += "\n\n注：需要本机已安装对应厂商客户端，无法靠 npm 自动获得。"
+        if st.get("warning"):
+            text += f"\n\n※ {st['warning']}"
         self.acp_detail.configure(text=text)
 
         for widget in self.acp_form.winfo_children():
@@ -263,6 +267,46 @@ class App(ctk.CTk):
                 self.acp_login_box, text=st["login_hint"], anchor="w", justify="left",
                 wraplength=400, text_color="gray65", font=ctk.CTkFont(size=11),
             ).pack(fill="x", pady=(2, 0))
+        # 装配过才给验证按钮：没接线时"验证"只会得到一句"配置里没有这个 provider"，
+        # 那是噪声而不是结果。
+        if st.get("exists"):
+            vrow = ctk.CTkFrame(self.acp_login_box, fg_color="transparent")
+            vrow.pack(fill="x", pady=(8, 0))
+            ctk.CTkButton(
+                vrow, text="验证连接", width=110,
+                command=lambda r=rec.id: self.verify_acp_clicked(r),
+            ).pack(side="left")
+            vlabel = ctk.CTkLabel(vrow, text="", anchor="w", text_color="gray65")
+            vlabel.pack(side="left", padx=10)
+            self.acp_verify_labels[rec.id] = vlabel
+
+    def verify_acp_clicked(self, rid: str) -> None:
+        if self.busy:
+            return
+
+        def write(text: str, color: str) -> None:
+            label = self.acp_verify_labels.get(rid)
+            if label is not None and label.winfo_exists():
+                label.configure(text=text, text_color=color)
+
+        write("握手中…", "gray65")
+        # 不走 _spawn：它收尾时会重建整个列表，把刚写上去的验证结果一起抹掉。
+        self._set_busy(True, f"验证 {rid} 的连接…")
+
+        def work() -> None:
+            try:
+                ok, _ = actions.verify_acp(rid, self._ask)
+            except Exception as exc:  # noqa: BLE001
+                self._ask(f"验证出错：{exc}")
+                ok = False
+            def report() -> None:
+                write(
+                    "✓ 已应答 initialize" if ok else "✗ 未通，见日志",
+                    "#3f8f4f" if ok else "#c0563f",
+                )
+                self._set_busy(False, "")
+
+            self.q.put(report)
 
     def _on_right_resize(self, event) -> None:
         """右栏宽度变了就同步换行宽度，否则窄的时候文字被裁。"""

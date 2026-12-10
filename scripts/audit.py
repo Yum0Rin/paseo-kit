@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_TARGET = ROOT
 
 # 仓库里允许存在但不该扫的目录（.git 里有历史，本地临时产物另说）
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv"}
+# dist / build-exe：PyInstaller 产物，二进制里必然有各种字节串，扫它只会产生噪声
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "dist", "build-exe", "build"}
 
 # ---------------------------------------------------------------- 文件名闸门
 BAD_NAME_PATTERNS = [

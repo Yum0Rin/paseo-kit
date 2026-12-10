@@ -142,7 +142,8 @@
       "login": {
         "mode": "api-key",
         "hint": "填好 OPENAI_API_KEY 与 Base URL 即可，无需额外登录"
-      }
+      },
+      "warning": "`--auth-type` 这个旗标我只在我本机装的 qwen 0.27.4 的打包产物里核实到，新版是否保留未核实（上游已把 qwen auth 子命令移除、改用 settings.json）。这条走 type=global，取的是你本机全局装的那版，不是锁定版，所以升级 qwen 后要重跑一次连接验证。"
     },
     {
       "id": "dsh",
@@ -167,8 +168,9 @@
       },
       "login": {
         "mode": "api-key",
-        "hint": "填好 DEEPSEEK_API_KEY 即可"
-      }
+        "hint": "填好 DEEPSEEK_API_KEY 即可。ACP 在 dsh 里是配置档而不是独立二进制，所以 --profile acp 不能省"
+      },
+      "warning": "这条没锁版本（package 字段没有 @x.y.z），npx 会取 latest，而 npm 上 latest 目前就是 0.2.2-rc.5。要稳定请在 package 里写死版本。"
     },
     {
       "id": "workbuddy",
@@ -184,6 +186,13 @@
         "args": ["--acp"]
       },
       "env": {
+        "CODEBUDDY_API_KEY": {
+          "label": "CodeBuddy API Key（可选）",
+          "url": "https://www.codebuddy.ai/docs/zh/cli/env-vars",
+          "secret": true,
+          "required": false,
+          "hint": "官方 ACP 文档给的 key 路线；不填就走账号登录"
+        },
         "CODEBUDDY_CONFIG_DIR": {
           "label": "配置目录",
           "secret": false,

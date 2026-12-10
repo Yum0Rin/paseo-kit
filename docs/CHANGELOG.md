@@ -13,6 +13,8 @@
 - **`actions.inspect_providers`**：给界面用的逐项状态（可装 / 缺依赖 / 需客户端 / 已装配、是否已套代理层）。
 - **图形界面「快速开始」页**：勾选工具 → 一键装配；需要 key 的当场输入，登录命令一键复制。
 - **命令行 `python -m kit acp`**：`list` / `add` / `remove`，无界面机器也能装配，key 从环境变量读。
+- **单文件 exe**：`scripts/build-exe.ps1` + `scripts/kit_entry.py`，PyInstaller 打包成 32MB 的 `paseo-kit.exe`，双击即用，自带 Python 运行时。`kit/providers.json` 与 `modules/` 全部打进包里，别人拿到不需要 Python 也不需要源码。
+- **`selftest` 子命令**：`--windowed` 下 `sys.stdout` 是 `None`、任何 print 都会抛异常，所以 exe 的自检不打印，只把「模块数 / provider 数 / 配置路径」写进 `%TEMP%\paseo-kit-selftest.txt`，靠 exit code 判定。exe 实测 6 模块可用 / 10 provider。
 
 ### 设计决定
 

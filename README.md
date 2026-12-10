@@ -35,7 +35,9 @@ python -m kit          # 图形界面，勾选模块安装
 
 ## 安装
 
-需要 Python 3.10+ 和 Node 18+，Paseo 0.15.3 或更新。
+**最省事**：下载 Release 里的 `paseo-kit.exe`，双击运行。自带 Python 运行时，不用装任何环境（Paseo 本身要装好）。
+
+或者从源码跑（需要 Python 3.10+ 和 Node 18+，Paseo 0.15.3 或更新）：
 
 ```bash
 git clone https://github.com/Yum0Rin/paseo-kit.git
@@ -45,7 +47,13 @@ python -m kit list          # 先看看探测到什么、能不能装
 python -m kit               # 打开图形界面
 ```
 
-命令行也能用（无界面机器、CI）：
+自己打包 exe：
+
+```powershell
+pwsh -NoProfile -File scripts\build-exe.ps1   # 产出 dist\paseo-kit.exe
+```
+
+命令行也能用（从源码，无界面机器 / CI）：
 
 ```bash
 python -m kit install acp-shellfix workflow
@@ -54,6 +62,9 @@ python -m kit uninstall acp-shellfix
 python -m kit backups       # 列出安装器产生的 config.json 备份
 python -m kit rollback      # 回到最近一份安装前状态
 ```
+
+> exe 是 `--windowed` 打包的（不带控制台黑框），所以 exe 的命令行输出看不到；
+> 要命令行请用源码。exe 带 `selftest` 参数可以做一次不弹窗的自检，结果写到 `%TEMP%\paseo-kit-selftest.txt`。
 
 ## 五分钟上手
 

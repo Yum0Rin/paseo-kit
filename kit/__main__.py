@@ -14,7 +14,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from . import actions, catalog, config
+from . import actions, catalog, config, env
 
 
 def _log(msg: str) -> None:
@@ -115,6 +115,31 @@ def _prompt_providers(mod: catalog.Module) -> list[str] | None:
 # ---------- acp：从配方装配 provider ----------
 
 
+def cmd_selftest() -> int:
+    """给打包后的 --windowed exe 用：不建窗口、不 print，把结果写文件。
+
+    windowed 模式 sys.stdout 是 None，任何 print 都会抛异常，
+    所以 exe 的自检只能靠 exit code + 一个结果文件。
+    """
+    import os
+    from pathlib import Path
+
+    mods = catalog.discover()
+    provs = actions.inspect_providers()
+    ok_mods = [m.id for m in mods if not m.problems]
+    line = (
+        f"modules={len(mods)} usable={len(ok_mods)} "
+        f"providers={len(provs)} config={env.config_path()}"
+    )
+    try:
+        (Path(os.environ.get("TEMP", ".")) / "paseo-kit-selftest.txt").write_text(
+            line + "\n" + ",".join(m.id for m in mods), encoding="utf-8"
+        )
+    except Exception:  # noqa: BLE001
+        pass
+    return 0 if mods and provs else 1
+
+
 def cmd_acp(rest: list[str]) -> int:
     from . import recipes
 
@@ -202,6 +227,8 @@ def main(argv: list[str]) -> int:
         return cmd_rollback(rest[0] if rest else None)
     if cmd == "acp":
         return cmd_acp(rest)
+    if cmd == "selftest":
+        return cmd_selftest()
     print(__doc__)
     return 2
 

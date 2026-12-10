@@ -195,6 +195,41 @@ def main() -> int:
             fail("ACP env", f"glm 的 key 没写进去：{provs['glm'].get('env')}")
         print("ok  空配置从配方长出 3 个 ACP，shellfix 全包、inbox 只包 qoder")
 
+        # 7b. 缺必填 key 的 provider 必须落成 enabled=false。
+        #     启用它等于给用户一个"看着在、一调用就炸"的 agent；不启用才是可诊断的状态。
+        (sandbox / "config.json").write_text(
+            json.dumps({"agents": {"providers": {}}}, indent=2) + "\n",
+            encoding="utf-8", newline="\n",
+        )
+        actions.remove_acp_providers(None, silent)
+        actions.add_acp_providers(["glm"], log=silent)  # 不传 Z_AI_API_KEY
+        gp = providers().get("glm") or {}
+        if gp.get("enabled") is not False:
+            fail("缺必填项", f"没给 key 却启用了：{gp.get('enabled')}")
+        print("ok  缺必填 env 的 provider 建成未启用，而不是一个坏 agent")
+
+        # 7c. 用户自己已有的同名 provider：只补我们缺的 env，**绝不覆盖他的 command**。
+        #     这条护的是"在别人机器上跑"最坏的一种事故 —— 把人家调好的接线改掉。
+        (sandbox / "config.json").write_text(
+            json.dumps({"agents": {"providers": {}}}, indent=2) + "\n",
+            encoding="utf-8", newline="\n",
+        )
+        actions.remove_acp_providers(None, silent)
+        hand = ["node", "/user/own/kimi.js", "acp"]
+        cur = providers()
+        cur["kimi"] = {"extends": "acp", "command": hand}
+        fresh_cfg = {"agents": {"providers": cur}}
+        (sandbox / "config.json").write_text(
+            json.dumps(fresh_cfg, indent=2) + "\n", encoding="utf-8", newline="\n"
+        )
+        actions.add_acp_providers(["kimi"], log=silent)
+        kp = providers()["kimi"]
+        if kp["command"] != hand:
+            fail("不覆盖用户配置", f"原有的 command 被配方盖掉：{kp['command']}")
+        if (actions.load_ledger().get("acp", {}).get("kimi") or {}).get("created"):
+            fail("台账 created 判定", "用户已有的 provider 被误记成安装器新建，卸载会整条删掉")
+        print("ok  已存在的 provider 不动 command，也不被误记为新建")
+
         # 8. 全卸回空
         actions.uninstall_many([shellfix, inbox], silent)
         actions.remove_acp_providers(None, silent)
