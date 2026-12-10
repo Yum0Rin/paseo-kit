@@ -55,17 +55,24 @@ FAIL_PATTERNS = [
     ("phone-cn-dashed", r"\b1[3-9]\d-\d{4}-\d{4}\b"),
     ("root-ssh-host", r"root@\d{1,3}(?:\.\d{1,3}){3}"),
     ("cookie-db", "cookies" + r"\.sqlite"),
+    ("user-home-abs-path", r"[A-Za-z]:[\\/]{2}[Uu]sers[\\/]{2}\w"),
     ("secret-assignment", r"""["']?(?:api[_-]?key|apikey|secret|access[_-]?token|password)["']?\s*[:=]\s*["'][A-Za-z0-9+/=_-]{24,}["']"""),
 ]
 
 
 def dynamic_fail_patterns() -> list[tuple[str, str]]:
-    """本机用户名/家目录：从运行环境推导，仓库里不写死任何字面量。"""
+    """本机用户名/家目录：从运行环境推导，仓库里不写死任何字面量。
+
+    但**只在真的像个人用户名时用**：CI 上 Path.home() 是 /home/runner，
+    那条规则就会去抓单词 "runner" —— 既误报我的代码（`def runner()`），又彻底
+    抓不到发布方真正的用户名。所以这里对通用服务账号直接跳过，
+    跨机器都能抓的用户名泄漏交给结构规则 abs-user-path（见 FAIL_PATTERNS）。
+    """
     home = Path.home()
-    out = [
-        ("local-username", rf"\b{re.escape(home.name)}\b"),
-        ("local-home-path", re.escape(home.as_posix())),
-    ]
+    out: list[tuple[str, str]] = []
+    if home.name.lower() not in GENERIC_ACCOUNT_NAMES:
+        out.append(("local-username", rf"\b{re.escape(home.name)}\b"))
+    out.append(("local-home-path", re.escape(home.as_posix())))
     local = ROOT / "scripts" / "local-rules.json"
     if local.is_file():
         # 本机专属禁词：这些规则本身就是隐私，所以只存在于 gitignore 的本地文件里。
@@ -73,6 +80,13 @@ def dynamic_fail_patterns() -> list[tuple[str, str]]:
         for item in data.get("forbid", []):
             out.append((item["label"], item["pattern"]))
     return out
+
+
+# 在这些账号下跑扫描时，"用户名"这个词没有识别价值，只有误报
+GENERIC_ACCOUNT_NAMES = {
+    "runner", "ci", "root", "admin", "administrator", "user", "guest",
+    "github-actions", "ubuntu", "deploy", "build", "containeradministrator",
+}
 
 # ---------------------------------------------------------------- 内容 WARN 闸门
 WARN_PATTERNS = [
