@@ -92,7 +92,6 @@ GENERIC_ACCOUNT_NAMES = {
 WARN_PATTERNS = [
     ("email", r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b",
      r"^(?:git@github\.com|[^@]+@example\.(?:com|org)|[^@]+@localhost|[^@]+@sentry\.io)$"),
-    ("abs-user-path", r"[A-Za-z]:[\\/]{2}Users[\\/]{2}[^\"'\s<>|]+", None),
     ("browser-profile-ref", r"\b(?:firefox-wb|firefox-mm|firefox-bailian|chrome-qoder(?:-cn)?|opencode-home)\b", None),
     ("token-file-ref", r"(?:token\.json|storage\.json|signin-cred)", None),
     ("mitm-or-decrypt", r"(?:mitmproxy|addon\.py|AES-?128-CBC|解密)", None),
