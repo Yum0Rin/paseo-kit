@@ -55,6 +55,29 @@ python -m kit backups       # 列出安装器产生的 config.json 备份
 python -m kit rollback      # 回到最近一份安装前状态
 ```
 
+## 五分钟上手
+
+Paseo 装好后运行 `python -m kit`，在**「快速开始」**页：
+
+1. 勾选想用的 AI 编程工具。默认已经勾好 4 个「装上就能用、不用另外申请 key」的：Kimi、MiniMax、GLM、Qoder。
+2. 需要 API Key 的（GLM / Qwen / DeepSeek），在右边输入框粘贴 —— 每项旁边有获取地址。
+3. 点**「一键装配」**。安装器会把 provider 写进 `~/.paseo/config.json`、给它们套上 shell 兼容层，对需要收图的工具套上图片落盘。
+4. 每个工具右边都有一条**登录命令**，复制到终端跑一次即可，例如：
+   `npx -y -p @moonshot-ai/kimi-code@2.6.2 kimi login`
+   凭证由各工具自己存到用户目录，安装器全程不碰。
+5. 回到 Paseo，agent 列表里就多出这些工具了。以后想加，回这一页勾上再点一次；想减，勾上点「移除所选 ACP」。
+
+命令行等价操作（无界面机器 / 脚本）：
+
+```bash
+python -m kit acp list                        # 有哪些工具、本机能不能装
+python -m kit acp add kimi qoder              # 装配（自动带 shell 兼容层与图片落盘）
+Z_AI_API_KEY=xxx python -m kit acp add glm    # 需要 key 的，从环境变量读
+python -m kit acp remove kimi                 # 只摘掉这一个
+```
+
+**加工具不用改代码**：`kit/providers.json` 是一张配方表，一条描述一个 provider 怎么启动、需要什么 key、怎么登录。新工具写一条 JSON 就出现在界面上。
+
 ## 它不会做的事
 
 - **不读你的凭据。** 安装器只碰 `~/.paseo/config.json` 这一个文件，写之前先备份，且只做字段级 merge，不整份覆盖。
@@ -72,12 +95,20 @@ python -m kit rollback      # 回到最近一份安装前状态
 
 ```
 paseo-kit/
-├─ kit/                  安装器：catalog 读模块清单，actions 装卸，ui 是图形界面
+├─ kit/
+│  ├─ __main__.py        命令行入口（list / install / acp / rollback …）
+│  ├─ ui.py              图形界面（快速开始 + 模块两页）
+│  ├─ actions.py         装 / 卸 / 自检 / 回滚，台账
+│  ├─ catalog.py         读 modules/*/module.json
+│  ├─ recipes.py         读 providers.json，编译成 provider 接线
+│  ├─ providers.json     ACP 配方表：一条描述一个工具怎么启动、要什么 key、怎么登录
+│  └─ config.py / env.py 配置读写、路径与工具探测
 ├─ modules/<id>/         每个模块：module.json + src/ 载荷（由 scripts/stage.py 生成）
 ├─ scripts/
 │  ├─ stage.py           从我的本机按白名单复制 + 脱敏，生成可发布载荷
 │  ├─ whitelist.json     只列允许公开的文件；没列出来的物理上不进仓库
-│  └─ audit.py           发布闸门：扫密钥 / 手机号 / 本机路径 / cookie 库，命中即 exit 1
+│  ├─ audit.py           发布闸门：扫密钥 / 手机号 / 本机路径 / cookie 库，命中即 exit 1
+│  └─ e2e-sandbox.py     沙盒端到端：装 → 卸 → 回滚 → 空配置从配方长出 provider
 ├─ docs/                 ENGINEERING.md（为什么这么做）、CHANGELOG.md
 ├─ SECURITY.md           数据边界
 └─ ATTRIBUTION.md        哪些是别人的，借了什么

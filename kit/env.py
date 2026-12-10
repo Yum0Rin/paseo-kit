@@ -32,11 +32,29 @@ def ledger_path() -> Path:
     return kit_home() / "installed.json"
 
 
+def _env_dir(var: str) -> str:
+    """取系统环境变量目录，缺省时退回 HOME 下的常见位置。"""
+    val = os.environ.get(var)
+    if val:
+        return Path(val).as_posix()
+    fallback = {
+        "LOCALAPPDATA": HOME / "AppData" / "Local",
+        "APPDATA": HOME / "AppData" / "Roaming",
+    }.get(var)
+    return (fallback or HOME).as_posix()
+
+
 def expand(text: str) -> str:
-    """展开 module.json 里的占位符。"""
+    """展开配方 / module.json 里的占位符。
+
+    一律用正斜杠：这些字符串最终会进 config.json 的 command 数组，
+    混用反斜杠在 JSON 和跨平台 spawn 时容易出岔子。
+    """
     return (
         text.replace("{PASEO_HOME}", paseo_home().as_posix())
         .replace("{KIT_HOME}", kit_home().as_posix())
+        .replace("{LOCALAPPDATA}", _env_dir("LOCALAPPDATA"))
+        .replace("{APPDATA}", _env_dir("APPDATA"))
         .replace("{HOME}", HOME.as_posix())
     )
 
@@ -59,6 +77,24 @@ def node_path() -> str:
     if not path:
         raise RuntimeError("找不到 node。ACP 代理层需要一个可用的 Node 运行时。")
     return path
+
+
+def npx_invoker() -> list[str] | None:
+    """把 "npx" 解析成可以直接 spawn 的 argv 前缀。
+
+    优先 `node <npm>/bin/npx-cli.js`：绕开 .cmd，跨平台最稳，也不用担心 shell 转义。
+    Windows 上 node 旁边通常就有这套 npm；找不到再退化到 npx / npx.cmd。
+    """
+    node = find_tool("node")
+    if node:
+        # node 一般在 <prefix>/node.exe，npm 在 <prefix>/node_modules/npm
+        cli = Path(node).parent / "node_modules" / "npm" / "bin" / "npx-cli.js"
+        if cli.is_file():
+            return [node, cli.as_posix()]
+    npx = find_tool("npx")
+    if npx:
+        return [npx]
+    return None
 
 
 def paseo_path() -> str:

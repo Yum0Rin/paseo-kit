@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## v0.2.0 · 2026-12-10
+
+从"只能包装你已有的 provider"变成"别人的空机器上也能从零装出可用的 agent"。
+
+### 新增
+
+- **ACP 配方表 `kit/providers.json`**：10 个 provider 的可安装配方，一条描述一个工具怎么启动（`npx` / 全局命令 / 固定路径 / 桥接脚本四种）、需要哪些环境变量、怎么登录、要不要收图片附件。路径一律用 `{HOME}` `{LOCALAPPDATA}` 等占位符，运行时从当前机器解析，不含任何用户名。
+- **`kit/recipes.py`**：把配方编译成 `config.json` 里的 provider 接线。`npx` 优先用 `node <npm>/bin/npx-cli.js` 而不是 `.cmd`，绕开 shell 转义；`global` 在 Windows 上依次尝试 PATH、`%APPDATA%\npm\<bin>.cmd`、`npm/node_modules/<pkg>/bin/<bin>` 三种布局。
+- **`actions.add_acp_providers / remove_acp_providers`**：provider 从无到有建出来，并按台账记 `created` 标记 —— 是我们建的，卸载时整条删除；是用户本来就有的，只还原我们补的 env，绝不动原 `command`。
+- **`actions.provision`**：按正确顺序装配 —— 先建 provider，再 `acp-shellfix`（`auto-acp` 扫全部），最后 `acp-inbox`（`inner`，只包需要收图的）。顺序是硬约束：反过来 shellfix 包不到新 provider，inbox 也会套错层。
+- **`actions.inspect_providers`**：给界面用的逐项状态（可装 / 缺依赖 / 需客户端 / 已装配、是否已套代理层）。
+- **图形界面「快速开始」页**：勾选工具 → 一键装配；需要 key 的当场输入，登录命令一键复制。
+- **命令行 `python -m kit acp`**：`list` / `add` / `remove`，无界面机器也能装配，key 从环境变量读。
+
+### 设计决定
+
+- **缺必填项的 provider 建成 `enabled: false`**：否则 reload 后它一被调用就失败，用户看到的是一个坏掉的 agent，而不是"还差个 key"。填好 key 再装配即自动启用。
+- **`portable: false` 标注两个不通用项**：CodeBuddy CN 走厂商自带的桥接脚本、Qoder CN 装在固定路径，无法靠 npm 获得，界面上明确写"需先装客户端"，不做虚假的"一键可用"。
+- **`qwen-code` 的 Base URL 默认给通用百炼端点**，不是某个人的专属 workspace 端点；说明里写清"有专属端点就填自己的"。
+
+### 已知限制
+
+- `npx` 类型的 provider 首次启动要联网下载包，约几十秒；离线环境装不上，会停在"缺运行环境"。
+- 登录态由各工具自己管理，安装器不检测"是否已登录"，只给登录命令。
+
+---
+
 ## v0.1.0 · 2026-12-10
 
 第一个可发布版本。把本机在用的改装整理成"别人能勾选安装"的形态。

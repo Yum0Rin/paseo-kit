@@ -112,6 +112,67 @@ def _prompt_providers(mod: catalog.Module) -> list[str] | None:
     return ids
 
 
+# ---------- acp：从配方装配 provider ----------
+
+
+def cmd_acp(rest: list[str]) -> int:
+    from . import recipes
+
+    sub = rest[0] if rest else "list"
+
+    if sub == "list":
+        state = {i["id"]: i for i in actions.inspect_providers()}
+        for rec in recipes.load():
+            st = state.get(rec.id, {})
+            mark = "已装配" if st.get("exists") else ("缺环境" if st.get("status") != "ready" else "可装配")
+            print(f"{rec.id:16s} {mark:6s} {rec.label}")
+            if st.get("status_detail") and st.get("status") != "ready":
+                print(f"{'':16s}        ⚠ {st['status_detail']}")
+        return 0
+
+    if sub == "add":
+        ids = rest[1:]
+        if not ids:
+            print("用法：python -m kit acp add <id> [<id>...]；可用 id 见 python -m kit acp list")
+            return 2
+        # env 从环境变量读：Z_AI_API_KEY=xxx python -m kit acp add glm
+        user_env: dict[str, dict] = {}
+        for rid in ids:
+            rec = recipes.by_id(rid)
+            if not rec:
+                continue
+            vals = {}
+            for key, spec in rec.env_spec.items():
+                import os
+
+                val = os.environ.get(key)
+                if val is None and spec.get("default"):
+                    val = spec["default"]
+                if val:
+                    vals[key] = val
+            user_env[rid] = vals
+
+        module_ids = ["acp-shellfix"]
+        inbox_ids = [
+            rid for rid in ids if (recipes.by_id(rid) and recipes.by_id(rid).inbox)
+        ]
+        if inbox_ids:
+            module_ids.append("acp-inbox")
+        res = actions.provision(ids, module_ids, user_env, inbox_ids, _log)
+        if res["acp_failed"]:
+            return 1
+        return 0
+
+    if sub == "remove":
+        ids = rest[1:] or None
+        n = actions.remove_acp_providers(ids, _log)
+        print(f"已移除 {n} 个 ACP provider")
+        return 0
+
+    print("用法：python -m kit acp [list|add <id...>|remove <id...>]")
+    return 2
+
+
 def main(argv: list[str]) -> int:
     # Windows 控制台默认 GBK，日志里有中文和箭头，不强制 utf-8 会刷一片乱码
     for stream in (sys.stdout, sys.stderr):
@@ -139,6 +200,8 @@ def main(argv: list[str]) -> int:
         return cmd_backups()
     if cmd == "rollback":
         return cmd_rollback(rest[0] if rest else None)
+    if cmd == "acp":
+        return cmd_acp(rest)
     print(__doc__)
     return 2
 

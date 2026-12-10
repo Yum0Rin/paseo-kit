@@ -47,6 +47,259 @@ def is_installed(module_id: str) -> bool:
     return module_id in load_ledger().get("modules", {})
 
 
+# ---------- ACP provider：从配方新建 / 移除 ----------
+#
+# 与 wrapProviders 的区别：那一套只"包装配置里已经有的 provider"，
+# 新机器上一个 ACP 都没有，包装等于 0 个生效。这一段负责把 provider 从无到有建出来。
+
+
+def _acp_ledger(ledger: dict) -> dict:
+    return ledger.setdefault("acp", {})
+
+
+def add_acp_providers(
+    recipe_ids: list[str],
+    user_env: dict[str, dict] | None = None,
+    log: Callable[[str], None] = NOOP,
+) -> tuple[list[str], list[tuple[str, str]]]:
+    """把选中的 ACP 建进 config.json（已存在的只补缺省 env，不覆盖 command）。
+
+    user_env: {recipe_id: {ENV_KEY: value}}，按 provider 分别传。
+    返回 (成功 id, [(id, 失败原因)])。台账 acp.<id>.created=True 表示是我们新建的，
+    卸载时整条删除；created=False 表示用户本来就有，只还原我们补的 env。
+    """
+    from . import recipes
+
+    user_env = user_env or {}
+    cfg = config.load()
+    provs = config.providers(cfg)
+
+    ledger = load_ledger()
+    acp_led = _acp_ledger(ledger)
+
+    ok_ids: list[str] = []
+    failed: list[tuple[str, str]] = []
+    touched = False
+
+    for rid in recipe_ids:
+        rec = recipes.by_id(rid)
+        if rec is None:
+            failed.append((rid, "配方表里没有这个 id"))
+            continue
+        try:
+            cmd = rec.build_command()
+        except (recipes.RecipeError, RuntimeError) as exc:
+            failed.append((rid, str(exc)))
+            log(f"{rec.label}：跳过 —— {exc}")
+            continue
+
+        envs = rec.resolve_env(user_env.get(rid))
+        missing = rec.missing_env(user_env.get(rid))
+        if missing:
+            log(f"{rec.label}：还缺必填项 {', '.join(missing)}，先建成未启用状态")
+
+        existing = provs.get(rid)
+        if existing is not None:
+            spec = existing
+            created = bool((acp_led.get(rid) or {}).get("created"))
+            if not created:
+                # 用户自己的配置，只补我们没有的 env，绝不动 command
+                log(f"{rec.label}：配置里已存在，只补缺的 env")
+            else:
+                spec["command"] = cmd  # 是我们建的，允许随配方更新
+        else:
+            spec = {
+                "extends": "acp",
+                "label": rec.label,
+                "description": rec.desc,
+                "command": cmd,
+                "enabled": True,
+            }
+            provs[rid] = spec
+            created = True
+            log(f"{rec.label}：已新建 provider")
+
+        # 缺必填 env 的 provider 不启用：否则 reload 后它一被调用就失败，
+        # 用户看到的是一个坏掉的 agent，而不是"还差点东西"。
+        if missing:
+            spec["enabled"] = False
+        elif spec.get("enabled") is False and created:
+            spec["enabled"] = True
+
+        record = acp_led.get(rid) or {"created": created, "envAdded": {}}
+        record["created"] = created
+        record["command"] = cmd
+        for key, val in envs.items():
+            if key not in (spec.get("env") or {}):
+                record.setdefault("envAdded", {})[key] = val
+            spec.setdefault("env", {})[key] = val
+        acp_led[rid] = record
+        ok_ids.append(rid)
+        touched = True
+
+    if touched:
+        bak = config.save(cfg)
+        save_ledger(ledger)
+        log(f"config.json 已写入，备份：{Path(bak).name}")
+    return ok_ids, failed
+
+
+def remove_acp_providers(
+    recipe_ids: list[str] | None = None,
+    log: Callable[[str], None] = NOOP,
+) -> int:
+    """移除以配方新建的 ACP。recipe_ids=None 表示清空所有台账里的 ACP。"""
+    ledger = load_ledger()
+    acp_led = _acp_ledger(ledger)
+    targets = list(recipe_ids) if recipe_ids is not None else list(acp_led.keys())
+
+    cfg = config.load()
+    provs = config.providers(cfg)
+    removed = 0
+    for rid in targets:
+        record = acp_led.get(rid)
+        if not record:
+            continue
+        spec = provs.get(rid)
+        if spec is not None:
+            if record.get("created"):
+                provs.pop(rid, None)
+                log(f"provider {rid}：已删除（安装器新建的）")
+            else:
+                for key in (record.get("envAdded") or {}):
+                    spec.get("env", {}).pop(key, None)
+                if not spec.get("env"):
+                    spec.pop("env", None)
+                log(f"provider {rid}：已移除安装器补的 env（原有配置保留）")
+        acp_led.pop(rid, None)
+        removed += 1
+
+    if removed:
+        bak = config.save(cfg)
+        save_ledger(ledger)
+        log(f"config.json 已写入，备份：{Path(bak).name}")
+    return removed
+
+
+# ---------- 开箱即用：按正确顺序装配 ----------
+#
+# 顺序是硬约束，不是风格问题：
+#   1. 先把 ACP provider 从无到有建出来（否则没有任何东西可包）
+#   2. 再装 acp-shellfix（auto-acp 会扫全部 extends=acp，含刚建的）
+#   3. 最后装 acp-inbox（position=inner，必须插在 shellfix 的 -- 之后）
+# 反过来做，shellfix 就包不到新 provider，inbox 也会套错层。
+
+
+def _module_discover() -> dict[str, catalog.Module]:
+    return {m.id: m for m in catalog.discover()}
+
+
+def provision(
+    acp_ids: list[str],
+    module_ids: list[str],
+    user_env: dict[str, dict] | None = None,
+    inbox_ids: list[str] | None = None,
+    log: Callable[[str], None] = NOOP,
+) -> dict:
+    """一次装好：建 ACP → shellfix → inbox → 其它插件。
+
+    返回 {"acp_ok": [], "acp_failed": [], "modules_ok": [], "modules_failed": [],
+          "skipped": []}
+    """
+    mods = _module_discover()
+    result: dict = {
+        "acp_ok": [],
+        "acp_failed": [],
+        "modules_ok": [],
+        "modules_failed": [],
+        "skipped": [],
+    }
+
+    # 1) 先把 provider 建出来
+    if acp_ids:
+        log("—— 第 1 步：装配 ACP provider")
+        ok_ids, failed = add_acp_providers(acp_ids, user_env, log)
+        result["acp_ok"] = ok_ids
+        result["acp_failed"] = failed
+
+    # 2) 排序：shellfix 一定先于 inbox，其余插件互不依赖放最后
+    def rank(mid: str) -> tuple[int, str]:
+        if mid == "acp-shellfix":
+            return (0, mid)
+        if mid == "acp-inbox":
+            return (1, mid)
+        return (2, mid)
+
+    ordered = sorted([m for m in module_ids if m in mods], key=rank)
+    for mid in module_ids:
+        if mid not in mods:
+            result["skipped"].append(mid)
+            log(f"跳过未知模块 {mid}")
+
+    for mid in ordered:
+        mod = mods[mid]
+        log(f"—— 装配模块 {mod.name}")
+        if mid == "acp-inbox":
+            ids = inbox_ids or []
+            if not ids:
+                log("没有指定需要收图片附件的 provider，跳过 inbox")
+                result["skipped"].append(mid)
+                continue
+            ok = install(mod, provider_ids=ids, log=log)
+        else:
+            # shellfix 的 ids=auto-acp，install 自己会扫全部 ACP；
+            # 其它插件不涉及 provider，传 None 即可
+            ok = install(mod, log=log)
+        (result["modules_ok"] if ok else result["modules_failed"]).append(mid)
+
+    return result
+
+
+def inspect_providers() -> list[dict]:
+    """给界面用：配方里每个 ACP 在本机的真实状态。"""
+    from . import recipes
+
+    try:
+        cfg = config.load()
+    except Exception:  # noqa: BLE001
+        cfg = {}
+    provs = (cfg.get("agents") or {}).get("providers") or {}
+    ledger_acp = _acp_ledger(load_ledger())
+    shellfix_bs = "acp-shellfix\\acp-shellfix.js"
+    shellfix_slash = "acp-shellfix/acp-shellfix.js"
+    inbox_proxy = "acp-inbox/acp-inbox.js"
+
+    out: list[dict] = []
+    for rec in recipes.load():
+        st = rec.status()
+        spec = provs.get(rec.id)
+        cmd = " ".join(str(c) for c in (spec or {}).get("command", []))
+        out.append(
+            {
+                "id": rec.id,
+                "label": rec.label,
+                "vendor": rec.vendor,
+                "desc": rec.desc,
+                "portable": rec.portable,
+                "recommend": rec.recommend,
+                "inbox": rec.inbox,
+                "status": st.level,
+                "status_detail": st.detail,
+                "fix": st.fix,
+                "exists": spec is not None,
+                "enabled": bool((spec or {}).get("enabled", False)),
+                "managed": rec.id in ledger_acp,
+                "wrapped_shellfix": shellfix_bs in cmd or shellfix_slash in cmd,
+                "wrapped_inbox": inbox_proxy in cmd,
+                "login_command": rec.login_command(),
+                "login_hint": rec.login.get("hint", ""),
+                "login_mode": rec.login.get("mode", ""),
+                "env_spec": rec.env_spec,
+            }
+        )
+    return out
+
+
 def _place(cmd: list[str], seg: list[str], position: str) -> list[str]:
     """把 `node proxy.js --` 这一段插到 command 的哪一层。
 

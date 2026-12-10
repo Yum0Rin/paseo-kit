@@ -155,6 +155,55 @@ def main() -> int:
         actions.uninstall(shellfix, silent)
         print("ok  备份存在且回滚可用")
 
+        # 7. 开箱即用：空配置下从配方把 provider 从无到有建出来
+        #    这是「别人拿到装上就能用」的核心 —— 新机器上没有任何 ACP，
+        #    只靠 wrapProviders 是包装不到东西的。
+        (sandbox / "config.json").write_text(
+            json.dumps({"agents": {"providers": {}}}, indent=2) + "\n",
+            encoding="utf-8", newline="\n",
+        )
+        if actions.load_ledger().get("acp"):
+            fail("ACP 起始", "台账 acp 段应为空")
+
+        res = actions.provision(
+            ["kimi", "qoder", "glm"],
+            ["acp-shellfix", "acp-inbox"],
+            {"glm": {"Z_AI_API_KEY": "TEST"}},
+            ["qoder"],
+            silent,
+        )
+        if res["acp_failed"]:
+            fail("ACP 新建", str(res["acp_failed"]))
+        provs = providers()
+        for pid in ("kimi", "qoder", "glm"):
+            if pid not in provs:
+                fail("ACP 新建", f"{pid} 没建出来")
+            if not any("acp-shellfix.js" in x for x in provs[pid]["command"]):
+                fail("ACP shellfix", f"{pid} 没被 shellfix 包：{provs[pid]['command']}")
+        qc = provs["qoder"]["command"]
+        if not any("acp-inbox.js" in x for x in qc):
+            fail("ACP inbox", f"qoder 没被 inbox 包：{qc}")
+        i_sf = next(i for i, x in enumerate(qc) if "acp-shellfix.js" in x)
+        i_ib = next(i for i, x in enumerate(qc) if "acp-inbox.js" in x)
+        if not i_sf < i_ib:
+            fail("ACP 层级", f"inbox 应在 shellfix 内层：{qc}")
+        if not any("kimi-code" in x for x in provs["kimi"]["command"]):
+            fail("ACP 配方", f"kimi 的真实命令丢了：{provs['kimi']['command']}")
+        if provs["kimi"].get("enabled") is not True:
+            fail("ACP 启用", "kimi 应该是启用状态")
+        if provs["glm"]["env"].get("Z_AI_API_KEY") != "TEST":
+            fail("ACP env", f"glm 的 key 没写进去：{provs['glm'].get('env')}")
+        print("ok  空配置从配方长出 3 个 ACP，shellfix 全包、inbox 只包 qoder")
+
+        # 8. 全卸回空
+        actions.uninstall_many([shellfix, inbox], silent)
+        actions.remove_acp_providers(None, silent)
+        if providers():
+            fail("ACP 卸载", f"还剩 {list(providers())}")
+        if actions.load_ledger().get("acp"):
+            fail("ACP 台账", "acp 台账没清")
+        print("ok  ACP 全卸后回到空配置")
+
     finally:
         shutil.rmtree(sandbox, ignore_errors=True)
 

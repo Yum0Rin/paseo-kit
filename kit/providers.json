@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "note": "ACP provider 配方表。安装器按此把 provider 写进 ~/.paseo/config.json。所有路径用占位符，运行时从当前机器解析，不含任何用户名/绝对路径。launch.type: npx | global | path | node-script。portable=false 表示需要本机已装对应厂商客户端，无法靠 npm 自动获得。",
+  "providers": [
+    {
+      "id": "kimi",
+      "label": "Kimi (Moonshot)",
+      "vendor": "Moonshot",
+      "desc": "Kimi Code CLI，设备码登录，无需 API Key",
+      "portable": true,
+      "recommend": true,
+      "launch": {
+        "type": "npx",
+        "package": "@moonshot-ai/kimi-code@2.6.2",
+        "bin": "kimi",
+        "args": ["acp"]
+      },
+      "env": {},
+      "login": {
+        "mode": "device-code",
+        "command": "{NPX} -y -p @moonshot-ai/kimi-code@2.6.2 kimi login",
+        "hint": "终端会给出一段设备码，浏览器打开授权即可；登录态存在用户目录，只需一次"
+      }
+    },
+    {
+      "id": "minimax-code",
+      "label": "MiniMax Code",
+      "vendor": "MiniMax",
+      "desc": "MiniMax Code CLI，账号登录",
+      "portable": true,
+      "recommend": true,
+      "launch": {
+        "type": "npx",
+        "package": "@minimax-ai/code@0.7.7",
+        "bin": "mcode",
+        "args": ["acp"]
+      },
+      "env": {},
+      "login": {
+        "mode": "account",
+        "command": "{NPX} -y -p @minimax-ai/code@0.7.7 mcode login",
+        "hint": "浏览器完成一次账号登录"
+      }
+    },
+    {
+      "id": "glm",
+      "label": "GLM (Zhipu)",
+      "vendor": "智谱",
+      "desc": "智谱 GLM 的 ACP agent，默认走免费模型 glm-4.7-flash",
+      "portable": true,
+      "recommend": true,
+      "launch": {
+        "type": "npx",
+        "package": "glm-acp-agent@1.17.1",
+        "bin": "",
+        "args": []
+      },
+      "env": {
+        "Z_AI_API_KEY": {
+          "label": "智谱 API Key",
+          "url": "https://open.bigmodel.cn/usercenter/apikeys",
+          "secret": true,
+          "required": true
+        },
+        "ACP_GLM_MODEL": {
+          "label": "模型",
+          "secret": false,
+          "required": false,
+          "default": "glm-4.7-flash"
+        }
+      },
+      "login": {
+        "mode": "api-key",
+        "hint": "填好 Z_AI_API_KEY 即可直接使用，无需额外登录"
+      }
+    },
+    {
+      "id": "qoder",
+      "label": "Qoder (Alibaba)",
+      "vendor": "阿里",
+      "desc": "Qoder CLI，经 acp-inbox 把图片附件落盘供本地脚本处理",
+      "portable": true,
+      "recommend": true,
+      "inbox": true,
+      "launch": {
+        "type": "npx",
+        "package": "@qoder-ai/qodercli@1.1.89",
+        "bin": "qodercli",
+        "args": ["--acp"]
+      },
+      "env": {},
+      "login": {
+        "mode": "account",
+        "command": "{NPX} -y -p @qoder-ai/qodercli@1.1.89 qodercli login",
+        "hint": "浏览器完成一次账号登录"
+      }
+    },
+    {
+      "id": "qwen-code",
+      "label": "Qwen Code (Alibaba)",
+      "vendor": "阿里",
+      "desc": "Qwen Code CLI，走百炼 OpenAI 兼容端点",
+      "portable": true,
+      "recommend": false,
+      "launch": {
+        "type": "global",
+        "bin": "qwen",
+        "npm": "@qwen-code/qwen-code",
+        "args": ["--acp", "--auth-type", "openai", "--model", "qwen3.8-max"]
+      },
+      "env": {
+        "OPENAI_API_KEY": {
+          "label": "百炼 API Key",
+          "url": "https://bailian.console.aliyun.com/",
+          "secret": true,
+          "required": true
+        },
+        "OPENAI_BASE_URL": {
+          "label": "兼容端点 Base URL",
+          "secret": false,
+          "required": true,
+          "default": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+          "hint": "用通用百炼端点即可；若你有专属 workspace 端点，填你自己的那条"
+        }
+      },
+      "login": {
+        "mode": "api-key",
+        "hint": "填好 OPENAI_API_KEY 与 Base URL 即可，无需额外登录"
+      }
+    },
+    {
+      "id": "dsh",
+      "label": "DeepSeek Harness",
+      "vendor": "DeepSeek",
+      "desc": "DeepSeek 的 automation-only ACP 服务，适合批量/脚本化任务",
+      "portable": true,
+      "recommend": false,
+      "launch": {
+        "type": "npx",
+        "package": "@deepseek-ai/dsh",
+        "bin": "",
+        "args": ["--profile", "acp"]
+      },
+      "env": {
+        "DEEPSEEK_API_KEY": {
+          "label": "DeepSeek API Key",
+          "url": "https://platform.deepseek.com/api_keys",
+          "secret": true,
+          "required": true
+        }
+      },
+      "login": {
+        "mode": "api-key",
+        "hint": "填好 DEEPSEEK_API_KEY 即可"
+      }
+    },
+    {
+      "id": "workbuddy",
+      "label": "CodeBuddy Intl (Tencent)",
+      "vendor": "腾讯",
+      "desc": "腾讯 CodeBuddy 国际版（workbuddy.ai）",
+      "portable": true,
+      "recommend": false,
+      "launch": {
+        "type": "global",
+        "bin": "codebuddy",
+        "npm": "@tencent-ai/codebuddy-code",
+        "args": ["--acp"]
+      },
+      "env": {
+        "CODEBUDDY_CONFIG_DIR": {
+          "label": "配置目录",
+          "secret": false,
+          "required": false,
+          "default": "{HOME}/.codebuddy"
+        },
+        "CODEBUDDY_BASE_URL": {
+          "label": "服务端地址",
+          "secret": false,
+          "required": false,
+          "default": "https://www.workbuddy.ai/v2"
+        },
+        "CODEBUDDY_INTERNET_ENVIRONMENT": {
+          "label": "网络环境",
+          "secret": false,
+          "required": false,
+          "default": "external"
+        },
+        "CODEBUDDY_COPILOT_INTERNET_ENVIRONMENT": {
+          "label": "Copilot 网络环境",
+          "secret": false,
+          "required": false,
+          "default": "external"
+        }
+      },
+      "login": {
+        "mode": "account",
+        "command": "codebuddy login",
+        "hint": "浏览器完成一次账号登录"
+      }
+    },
+    {
+      "id": "traecli",
+      "label": "TRAE CLI (ByteDance)",
+      "vendor": "字节",
+      "desc": "字节 TRAE 官方编码 agent，原生 ACP 支持",
+      "portable": true,
+      "recommend": false,
+      "launch": {
+        "type": "path",
+        "candidates": [
+          "{LOCALAPPDATA}/Programs/TraeCLI/bin/traecli.cmd",
+          "{HOME}/AppData/Local/Programs/TraeCLI/bin/traecli.cmd"
+        ],
+        "args": ["acp", "serve"]
+      },
+      "env": {},
+      "login": {
+        "mode": "account",
+        "command": "traecli login",
+        "hint": "先装 TRAE CLI 官方安装器，再登录一次"
+      }
+    },
+    {
+      "id": "codebuddy-code",
+      "label": "CodeBuddy CN (Tencent)",
+      "vendor": "腾讯",
+      "desc": "CodeBuddy 国内版，通过 ACP 桥接脚本接入",
+      "portable": false,
+      "recommend": false,
+      "launch": {
+        "type": "node-script",
+        "script": "{HOME}/.codebuddy-cn2/cn-acp.js",
+        "args": ["--acp"]
+      },
+      "env": {},
+      "login": {
+        "mode": "account",
+        "hint": "需先安装 CodeBuddy 国内版客户端并完成一次登录；桥接脚本随客户端提供"
+      }
+    },
+    {
+      "id": "qodercn",
+      "label": "Qoder CN (Alibaba)",
+      "vendor": "阿里",
+      "desc": "Qoder 国内版，用国内账号与试用额度",
+      "portable": false,
+      "recommend": false,
+      "launch": {
+        "type": "path",
+        "candidates": [
+          "{HOME}/.qoder-cn/bin/qoderclicn/qoderclicn.exe",
+          "{LOCALAPPDATA}/Programs/qoder-cn/bin/qoderclicn.exe"
+        ],
+        "args": ["--acp"]
+      },
+      "env": {},
+      "login": {
+        "mode": "account",
+        "command": "qoderclicn login",
+        "hint": "需先安装 Qoder CN 官方客户端并登录"
+      }
+    }
+  ]
+}
