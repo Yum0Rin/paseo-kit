@@ -33,8 +33,8 @@ class App(ctk.CTk):
     def __init__(self) -> None:
         super().__init__()
         self.title("paseo-kit 安装器")
-        self.geometry("1120x740")
-        self.minsize(960, 620)
+        self.geometry("1080x740")
+        self.minsize(900, 600)
 
         self.modules: list[catalog.Module] = []
         self.vars: dict[str, tk.BooleanVar] = {}
@@ -61,8 +61,11 @@ class App(ctk.CTk):
         top = ctk.CTkFrame(self, corner_radius=0)
         top.pack(fill="x", padx=16, pady=(12, 4))
         ctk.CTkLabel(
-            top, text="paseo-kit 安装器", font=ctk.CTkFont(size=20, weight="bold")
+            top, text="paseo-kit", font=ctk.CTkFont(size=20, weight="bold")
         ).pack(side="left")
+        ctk.CTkLabel(
+            top, text="把 Paseo 的改装装成本机可用的形态", text_color="gray60"
+        ).pack(side="left", padx=(8, 0), pady=(4, 0))
         self.env_label = ctk.CTkLabel(top, text="", text_color="gray70")
         self.env_label.pack(side="right")
 
@@ -74,8 +77,13 @@ class App(ctk.CTk):
         self._build_quick(self.tab_quick)
         self._build_modules(self.tab_mods)
 
-        self.log = ctk.CTkTextbox(self, height=150, font=ctk.CTkFont(family="Consolas", size=12))
-        self.log.pack(fill="x", padx=16, pady=(2, 2))
+        ctk.CTkLabel(self, text="日志", anchor="w", text_color="gray60").pack(fill="x", padx=18)
+        self.log = ctk.CTkTextbox(
+            self, height=110, font=ctk.CTkFont(family="Consolas", size=12),
+            border_width=1, border_color=("gray70", "gray35"),
+        )
+        # 让 tab 区吃掉多余高度、日志固定在底部 110px，否则底部留一大块死白
+        self.log.pack(fill="x", padx=16, pady=(0, 2))
         self.log.configure(state="disabled")
 
         self.status = ctk.CTkLabel(self, text="", text_color="gray65")
@@ -108,22 +116,31 @@ class App(ctk.CTk):
 
         body = ctk.CTkFrame(host, fg_color="transparent")
         body.pack(fill="both", expand=True)
+        # 用 grid 定死左栏宽度：pack 下左栏会被 ScrollableFrame 的请求宽度撑大，
+        # 把右栏整个挤出窗口，输入框看不见（截图验证时才发现）。
+        body.grid_columnconfigure(0, weight=0, minsize=470)
+        body.grid_columnconfigure(1, weight=1)
+        body.grid_rowconfigure(0, weight=1)
 
-        left = ctk.CTkFrame(body)
-        left.pack(side="left", fill="both", padx=(0, 8))
-        self.acp_list = ctk.CTkScrollableFrame(left, width=440)
+        left = ctk.CTkFrame(body, width=470)
+        left.grid(row=0, column=0, sticky="ns", padx=(0, 8))
+        # 必须关掉传播：ScrollableFrame 的请求宽度会把列撑到 800+，
+        # 只设 minsize 是下限、压不住它，右栏照样被挤出窗口。
+        left.grid_propagate(False)
+        self.acp_list = ctk.CTkScrollableFrame(left, width=450)
         self.acp_list.pack(fill="both", expand=True)
 
         right = ctk.CTkFrame(body)
-        right.pack(side="left", fill="both", expand=True)
+        right.grid(row=0, column=1, sticky="nsew")
         self.acp_detail = ctk.CTkLabel(
-            right, text="点左边任一工具查看详情", justify="left", anchor="nw", wraplength=420
+            right, text="点左边任一工具查看详情", justify="left", anchor="nw", wraplength=560
         )
         self.acp_detail.pack(fill="x", padx=12, pady=(8, 4))
         self.acp_form = ctk.CTkFrame(right, fg_color="transparent")
         self.acp_form.pack(fill="x", padx=12)
         self.acp_login_box = ctk.CTkFrame(right, fg_color="transparent")
         self.acp_login_box.pack(fill="x", padx=12)
+        right.bind("<Configure>", self._on_right_resize)
 
         bar = ctk.CTkFrame(host, fg_color="transparent")
         bar.pack(fill="x", padx=6, pady=(6, 2))
@@ -247,6 +264,10 @@ class App(ctk.CTk):
                 wraplength=400, text_color="gray65", font=ctk.CTkFont(size=11),
             ).pack(fill="x", pady=(2, 0))
 
+    def _on_right_resize(self, event) -> None:
+        """右栏宽度变了就同步换行宽度，否则窄的时候文字被裁。"""
+        self.acp_detail.configure(wraplength=max(220, event.width - 48))
+
     def _copy(self, text: str) -> None:
         self.clipboard_clear()
         self.clipboard_append(text)
@@ -265,10 +286,14 @@ class App(ctk.CTk):
 
         right = ctk.CTkFrame(body)
         right.pack(side="left", fill="both", expand=True)
-        self.detail = ctk.CTkLabel(right, text="选一个模块看说明", justify="left", anchor="nw", wraplength=500)
-        self.detail.pack(fill="both", expand=True, padx=14, pady=12)
+        # grid：让说明吃掉剩余高度，provider 勾选区固定贴在底部。
+        # 之前两个都 pack(expand) 时，说明把勾选区挤出可视范围，checkbox 一个都看不见。
+        right.grid_rowconfigure(0, weight=1)
+        right.grid_columnconfigure(0, weight=1)
+        self.detail = ctk.CTkLabel(right, text="选一个模块看说明", justify="left", anchor="nw", wraplength=520)
+        self.detail.grid(row=0, column=0, sticky="nsew", padx=14, pady=12)
         self.provider_box = ctk.CTkFrame(right)
-        self.provider_box.pack(fill="x", padx=14, pady=(0, 8))
+        self.provider_box.grid(row=1, column=0, sticky="ew", padx=14, pady=(0, 8))
 
         bar = ctk.CTkFrame(host, fg_color="transparent")
         bar.pack(fill="x", pady=(6, 2))
@@ -340,12 +365,13 @@ class App(ctk.CTk):
             widget.destroy()
         self.provider_vars.pop(mod.id, None)
         if not mod.selectable_providers:
-            self.provider_box.pack_forget()
+            self.provider_box.grid_remove()
             return
 
         wp = mod.install["wrapProviders"]
         ctk.CTkLabel(
             self.provider_box, text=wp.get("selectHint", "选择生效的 provider："),
+            justify="left", anchor="w", wraplength=540,
             font=ctk.CTkFont(size=12, weight="bold"),
         ).pack(anchor="w", padx=10, pady=(8, 2))
         try:
@@ -353,13 +379,18 @@ class App(ctk.CTk):
         except config.ConfigError as exc:
             ctk.CTkLabel(self.provider_box, text=str(exc), text_color="#b5651d").pack(anchor="w", padx=10, pady=(0, 8))
             return
+        # 三列排布：provider 多的时候单列会把勾选区撑到一屏高
+        grid = ctk.CTkFrame(self.provider_box, fg_color="transparent")
+        grid.pack(fill="x", padx=10, pady=(0, 8))
         vars_ = {}
-        for pid in ids:
+        for i, pid in enumerate(ids):
             var = tk.BooleanVar(value=True)
             vars_[pid] = var
-            ctk.CTkCheckBox(self.provider_box, text=pid, variable=var).pack(anchor="w", padx=18, pady=1)
+            ctk.CTkCheckBox(grid, text=pid, variable=var).grid(
+                row=i // 3, column=i % 3, sticky="w", padx=(0, 14), pady=1
+            )
         self.provider_vars[mod.id] = vars_
-        self.provider_box.pack(fill="x", padx=14, pady=(0, 8))
+        self.provider_box.grid()
 
     # ---------------------------------------------------------------- 队列
     def _drain(self) -> None:

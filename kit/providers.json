@@ -17,9 +17,9 @@
       },
       "env": {},
       "login": {
-        "mode": "device-code",
+        "mode": "account",
         "command": "{NPX} -y -p @moonshot-ai/kimi-code@2.6.2 kimi login",
-        "hint": "终端会给出一段设备码，浏览器打开授权即可；登录态存在用户目录，只需一次"
+        "hint": "登录态存在用户目录，只需一次。`kimi login` 子命令在我锁定的 2.6.2 里核实存在（同版还有 kimi acp / kimi doctor）；上游 2.9.x 是否保留未核实，别照抄到新版上"
       }
     },
     {
@@ -44,11 +44,13 @@
     },
     {
       "id": "glm",
-      "label": "GLM (Zhipu)",
-      "vendor": "智谱",
-      "desc": "智谱 GLM 的 ACP agent，默认走免费模型 glm-4.7-flash",
+      "label": "GLM ACP Agent",
+      "vendor": "社区包 · 智谱模型",
+      "desc": "glm-acp-agent：社区作者 Stefan de Vogelaere 维护的 GLM ACP 适配层，默认模型 glm-5.3",
       "portable": true,
       "recommend": true,
+      "official": false,
+      "upstream": "https://github.com/stefandevo/glm-acp-agent",
       "launch": {
         "type": "npx",
         "package": "glm-acp-agent@1.17.1",
@@ -66,13 +68,14 @@
           "label": "模型",
           "secret": false,
           "required": false,
-          "default": "glm-4.7-flash"
+          "default": "glm-5.3"
         }
       },
       "login": {
         "mode": "api-key",
         "hint": "填好 Z_AI_API_KEY 即可直接使用，无需额外登录"
-      }
+      },
+      "warning": "这不是智谱官方包，模型调用打的是智谱 API，但包本身由第三方维护，信任你要自己判断。1.17.1 的包内注释写明默认模型 glm-5.3（可选项含 glm-5.3-flash / glm-4.7 / glm-5-turbo）。"
     },
     {
       "id": "qoder",
@@ -88,11 +91,24 @@
         "bin": "qodercli",
         "args": ["--acp"]
       },
-      "env": {},
+      "env": {
+        "QODER_PERSONAL_ACCESS_TOKEN": {
+          "label": "PAT（可选）",
+          "url": "https://qoder.com/account/integrations",
+          "secret": true,
+          "required": false,
+          "hint": "无浏览器 / CI 场景用这条；不填就走下面的账号登录"
+        },
+        "NO_BROWSER": {
+          "label": "禁止自动开浏览器（可选）",
+          "secret": false,
+          "required": false
+        }
+      },
       "login": {
         "mode": "account",
         "command": "{NPX} -y -p @qoder-ai/qodercli@1.1.89 qodercli login",
-        "hint": "浏览器完成一次账号登录"
+        "hint": "浏览器完成一次账号登录；包内 README 说明后台每 30 分钟自动刷新 token"
       }
     },
     {
